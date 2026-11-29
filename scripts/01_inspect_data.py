@@ -2,7 +2,32 @@ from pathlib import Path
 import yaml 
 import re # re =  regular expression 
 import zipfile 
-import pandas as pd 
+import pandas as pd
+from pandas.api.types import is_numeric_dtype 
+import time
+
+
+# ============================================================
+# INSPECTION SETTINGS
+# ============================================================
+
+RUN_FULL_ZIP_VALIDATION = False
+SAMPLE_ROWS = 1000
+"""
+The problem when we attached use 1000 rows as a sample is that we might miss something:
+_We might not detect duplicate records elsewhere in the csv (bcs the csv is too large, 1000 rows with no duplicates
+does no guarantee other rows do not have duplicates)
+_We might underestimate missing values 
+_We might not observe unsual values that occur later
+_ The descriptive statistics might not represent the whole dataset 
+
+
+
+"""
+
+# Start measuring the total script runtime
+SCRIPT_START_TIME = time.perf_counter()
+
 # ============================================================
 # PART 1 - PROJECT CONFIGURATION
 # ============================================================
@@ -98,7 +123,7 @@ print(f"ZIP files found: {len(zip_files)}")
 sau phần đầu thì ta có là: zip_files: list các path 
 zip_files[0]: phần tử đầu tiên ở trong list 
 zip_files[0].name: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2022_1.zip
-pattern: r"(*\d*{4})_(*\d*{1,2})*\\.*zip$"
+pattern: r"(*\\d*{4})_(*\\d*{1,2})*\\\\.*zip$"
 r -> raw_string:  
 Sau khi tìm thấy pattern thì ta có thể lấy phần đã match
 """
@@ -227,17 +252,13 @@ _ .namelist() là method trả về một list các tên file và thư mục n�
 with zipfile.ZipFile(test_zip, "r") as zf: # -> mở zip file để đọc
     members = zf.namelist() # -> xem bên trong zip có những file nào
     print(f"Files inside Zip: {members}") # -> memebrs: list dùng để chứa tên các file bên trong zip 
-    #3.3 Check zip integrity
-    #method testzip() dùng để đọc dữ liệu của từng thành phần trong zip để kiểm tra crc và tính hợp lệ khi giải nén 
-    #crc: cyclic redundancy check: là một giá trị dùng để kiểm tra dữ liệu có bị thay đổi hoặc hỏng hay không 
-    # kq trả về là None: không phát hiện thành phần hỏng qua bài kiểm tra
-    # kq trả về tên file: phát hiện thành phần hỏng qua bài kiểm tra
-    # exception: zip này có thể không được hoặc không giải nén được 
-
-    bad_file = zf.testzip()
-
-    print(f"Corrupted member: {bad_file}")
-
+    #3.3 Full CRC integrity checking is handled in Part 3.5.
+    # In quick mode, we only inspect the ZIP directory here.
+    print(
+        "CRC integrity check: "
+        + ("will run for all analysis ZIP files." if RUN_FULL_ZIP_VALIDATION
+           else "skipped in quick mode.")
+    )
 
     #3.4 check whether csv files are present 
     csv_files = []
@@ -248,30 +269,37 @@ with zipfile.ZipFile(test_zip, "r") as zf: # -> mở zip file để đọc
     print(f"Number of csv files: {len(csv_files)}")
 
 
-#3.5: validate all analysis ZIP files: phân loại các zip thành 2 nhóm: mở zip -> check integrity -> check csv files
-#giả sử check 36 files zip mà file thứ n bị hỏng thì chương trình maybe dừng lại nên ta dùng try và except
-valid_zip_files = [] #qualifed zip files
-zip_issues = [] #bad zipfiels 
+#3.5 Validate all analysis ZIP files
+# Quick mode checks whether each ZIP can be opened and contains exactly one CSV.
+# Full mode additionally reads ZIP members to verify CRC integrity with testzip().
+
+valid_zip_files = []  # qualified ZIP files
+zip_issues = []       # ZIP files with problems
+
+zip_validation_start = time.perf_counter()
+
 for year, month, zip_path in analysis_files:
     try:
-        #open the current zip file
-        with zipfile.ZipFile(zip_path, 'r') as zf:
-            #check zip integrity 
-            bad_file = zf.testzip()
-            #get all members inside the ziop
+        with zipfile.ZipFile(zip_path, "r") as zf:
+            # Reading the ZIP directory is lightweight compared with testzip().
             members = zf.namelist()
-            #find csv files 
-            csv_files = []
-            for name in members:
-                if name.lower().endswith(".csv"):
-                    csv_files.append(name)
 
-        #check validation results:
+            # Find CSV files inside the current ZIP.
+            csv_files = [
+                name for name in members
+                if name.lower().endswith(".csv")
+            ]
+
+            # Only perform the expensive CRC check in full mode.
+            bad_file = None
+            if RUN_FULL_ZIP_VALIDATION:
+                bad_file = zf.testzip()
+
+        # Check validation results after the ZIP has been opened.
         if bad_file is not None:
             zip_issues.append(
                 (year, month, zip_path.name, f"Corrupted: {bad_file}")
             )
-
         elif len(csv_files) != 1:
             zip_issues.append(
                 (year, month, zip_path.name, f"CSV count: {len(csv_files)}")
@@ -286,11 +314,18 @@ for year, month, zip_path in analysis_files:
             (year, month, zip_path.name, str(error))
         )
 
+zip_validation_seconds = time.perf_counter() - zip_validation_start
 
-print("\n--- 3.5 All ZIP Validation Summary ---")
-
+print("\\n--- 3.5 All ZIP Validation Summary ---")
+print(
+    "Validation mode: "
+    + ("FULL (CRC check enabled)" if RUN_FULL_ZIP_VALIDATION
+       else "QUICK (CRC check skipped)")
+)
 print(f"Valid ZIP files: {len(valid_zip_files)}")
 print(f"ZIP files with issues: {len(zip_issues)}")
+print(f"ZIP validation time: {zip_validation_seconds:.2f} seconds")
+
 for issue in zip_issues:
     print(issue)
 
@@ -325,14 +360,20 @@ print(f"zip file: {zip_path.name}")
 print(f"csv file: {csv_name}")
 
 
-#Open the zip and read the csv inside
-with zipfile.ZipFile(zip_path, 'r') as zf:
+#Open the zip and read only a small sample of the CSV.
+csv_read_start = time.perf_counter()
+
+with zipfile.ZipFile(zip_path, "r") as zf:
     with zf.open(csv_name) as csv_file:
         df_sample = pd.read_csv(
             csv_file,
-            nrows = 1000,
-            low_memory= False
+            nrows=SAMPLE_ROWS,
+            low_memory=False
         )
+
+csv_read_seconds = time.perf_counter() - csv_read_start
+print(f"CSV sample rows requested: {SAMPLE_ROWS}")
+print(f"CSV sample reading time: {csv_read_seconds:.2f} seconds")
 print("\n First 5 rows(first 10 columns): ")
 print("-" * 60)
 print(df_sample.iloc[:5, :10].to_string(index = False))
@@ -369,7 +410,7 @@ print("\n -- 4.3 Rquired BTS columns: ")
 
 required_columns = [
     "FlightDate", 
-    "Reporting_Airline"
+    "Reporting_Airline",
     "Flight_Number_Reporting_Airline",
     "Origin",
     "Dest",
@@ -407,3 +448,312 @@ else:
     for column in missing_columns:
         print(f"  [MISSING] {column}")
 
+
+
+# ============================================================
+# PART 4.4 - MISSING VALUES INSPECTION
+# ============================================================
+print("\n" + "=" * 60)
+print("Part 4.4 - Missing values inspeciton")
+print("=" * 60)
+
+#4.4.1 Count missing values in each column
+missing_counts = df_sample.isna().sum()
+print("\n Missing values per col: ")
+print(missing_counts)
+
+#4.4.2 Calculate missing values percentages 
+missing_percentages = (
+    df_sample.isna().mean() * 100
+).round(2)
+
+print("\n Missing values percentage: ")
+print(missing_percentages)
+
+# 4.4.3 Combine results into a summary DataFrame
+
+missing_summary = pd.DataFrame(
+{    "missing_count": missing_counts,
+    "missing_percentages": missing_percentages}
+)
+# 4.4.4 Sort columns by missing percentage
+missing_summary = missing_summary.sort_values(
+    by = "missing_percentages",
+    ascending= False
+)
+
+print("Missing Values Summary")
+print(missing_summary.to_string())
+
+# ============================================================
+# PART 4.5 - DUPLICATE RECORDS INSPECTION
+# ============================================================
+
+print('\n' + '='  * 60)
+print("Part 4.5 - Duplicated records inspection")
+print("=" * 60)
+
+#4.5.1 Count exact duplicate records
+
+duplicate_mask = df_sample.duplicated()
+#mark the row into false if it has appeared before
+duplicate_count = duplicate_mask.sum()
+#print
+print(f"total exact duplicates records: {duplicate_count}")
+
+#4.5.2 identify and display duplicate records
+"""in this part we will identify exactly which rows are duplicated
+and display them"""
+
+#be default, pandas uses keep = "first"
+#however, now we want to identify all rows belonging to duplicate groups
+#including the original occurences
+
+duplicate_mask_all = df_sample.duplicated(keep = False)
+duplicated_rows = df_sample[duplicate_mask_all]
+#df_sample[condition] will just return the only rows where condition is True
+
+print("\n4.5.2 Duplicate Records")
+print(
+    f"Rows belonging to duplicate groups: "
+    f"{len(duplicated_rows)}"
+)
+
+if duplicated_rows.empty:
+    print("No duplicate records are found")
+else:
+    print("\n Duplicate records (the first 10 rows)")
+    print(
+        duplicated_rows.head(10).to_string(index = False)
+    )
+
+#4.5.3: inspect potential duplicate flight records:
+
+"""
+so far we have checked whether two rows are completely identical.
+Now we want to investigate whether two records might represent
+the same flight even when some of their columns contain different values
+
+to identify potential duplicates, we need to define a group of cols
+that together identify a flight
+"""
+
+flight_key_cols = [
+    "FlightDate",   #identify the flight data
+    "Reporting_Airline", #identify the reporting airline
+    "Flight_Number_Reporting_Airline", #identify the flight number
+    "Origin", #Identify the departure airport
+    "Dest", #identify the destination airport
+    "CRSDepTime"
+]
+
+"""
+Previously, we check df.sample.duplicated() -> this checks all columns
+but we just want to compare selected columsn of flight_key_cols
+"""
+
+potential_duplicate_mask = df_sample.duplicated(
+    subset = flight_key_cols,
+    keep = False
+)
+
+potential_duplicate_rows = df_sample[potential_duplicate_mask]
+
+print('\n --- 4.5.3 potential duplicate flight records: ')
+print(f"Rows belonging to repeated flight keys: "
+      f"{len(potential_duplicate_rows)}"
+)
+
+if potential_duplicate_rows.empty:
+    print("No repeated flight keys found")
+else:
+    print("\n Potential duplicate flight records (flight 10 rows)")
+    print(
+        potential_duplicate_rows[
+            flight_key_cols + ['DepDelay']
+        ].head(10).to_string(index = False)
+    )
+
+# ============================================================
+# PART 4.6 - DATA TYPES INSPECTION
+# ============================================================
+
+print("\n" + "=" * 60)
+print("PART 4.6 - DATA TYPES INSPECTION")
+print("=" * 60)
+
+"""
+before move to the cleaning or combining data parts, we need to understand
+the data types of each col
+a column can have a technically valid Python/Pandas data type but still
+be unsuitable for its intended purpose
+For ex: Flight_Number_Reporting_Airline is stored as an integer, but
+conceptually it is an identifier, not as a number for measuring
+p/s; we should not calculate the average flight number 
+"""
+
+#4.6.1: Summarise data types
+dtype_counts = df_sample.dtypes.value_counts()
+print('\n --- 4.6.1 Data Type distribution')
+print(dtype_counts.to_string())
+print('\n Total cols inspected: ', len(df_sample.columns))
+
+#CRSDepTime: computer reservation system departure time
+#: giờ khởi hành dự kiến của chuyến bay được ghi nhận trên hệ thống
+#đặt chỗ máy tính
+
+
+
+#4.6.2: inspect importtant column data types
+
+"""
+now we want to investigate the data types of specific columns that are important to our FDWA 
+Consider these examples:
+
+Column	                                Purpose	Expected data                   type
+
+FlightDate	                            Flight date	                            datetime
+Reporting_Airline	                    Airline identifier	                    object/category
+Flight_Number_Reporting_Airline	        Flight identifier	                    integer or string
+CRSDepTime	                            Scheduled departure time	            integer
+DepDelay	                            Departure delay in minutes	            float
+ArrDelay	                            Arrival delay in minutes                float
+Cancelled	                            Cancellation indicator	                float or integer
+Distance	                            Flight distance	                        float or integer
+
+but actual data type are not simultaneoulsy conceptual data type
+For ex: Flight_Number_Reporting_Airline	 may be stored as int64, but it represents an identifier not a quantity
+"""
+
+important_cols = [
+    "FlightDate",
+    "Reporting_Airline",
+    "Flight_Number_Reporting_Airline",
+    "Origin",
+    "Dest",
+    "CRSDepTime",
+    "DepDelay",
+    "ArrDelay",
+    "Cancelled",
+    "Distance"
+]
+
+print("--- 4.6.2 Important Column dtypes: ")
+
+for col in important_cols:
+    if col in df_sample.columns:
+        print(f"{col:<35} | {str(df_sample[column].dtype):<15}")
+    else:
+        print(f"{col:<35} | NOT FOUND")
+
+
+
+#part 4.6.3: identify potential data type inconsistencies
+print("\n--- 4.6.3 Potential Data Type Inconsistencies ---")
+#expected data types categories
+
+expected_numeirc_cols = [
+    'DepDelay',  
+    'ArrDelay',
+    'Distance',
+    'Cancelled',
+    'CRSDepTime'
+]
+
+for col in expected_numeirc_cols:
+    if col not in df_sample.columns:
+        print(f"[Missing] {col}")
+        continue
+    actual_dtype = df_sample[col].dtype
+
+    if is_numeric_dtype(df_sample[col]):
+        print(f'[OK] {col}: {actual_dtype}')
+        #is_numeric_dtype(): function của pandas dùng để kiểm tra 1 series  có thuộc 1 kiểu số hay không 
+    else:
+        print(
+            f"[Warning]: {col}",
+            f"expected numeric got {actual_dtype}"
+        )
+
+#check "FlightDate" 
+if "FlightDate" in df_sample.columns:
+    actual_dtype = df_sample['FlightDate'].dtype
+
+    #pd.api.types.is_datetime64_any_dtypes() is a pandas function used to check whether a column has a datetime as a data type
+    if pd.api.types.is_datetime64_any_dtype(df_sample['FlightDate']):
+        print(f"[ok] FlightData: {actual_dtype}")
+
+    else:
+        print(f"FlightDate is currently {actual_dtype}, not datetime")
+
+# ============================================================
+# PART 4.7 - NUMERICAL DATA INSPECTION
+# ============================================================
+print("\n" + "=" * 60)
+print("PART 4.7 - NUMERICAL DATA INSPECTION")
+print("=" * 60)
+"""
+ in this part we will investigate the statistical characteristics of numerical cols in our bts dataset
+ We have knowned: 
+ _which col exist
+ _which cols contain missing values
+ _Whether duplicate record exits 
+ _What dtyes the columns use
+ but we still do not know: what do the actual numerical values in our dataset look like
+ like: 
+_what is the average departure delay
+_what is the max departure delay
+_are there negative departure delays
+_are there unusually large values
+_how is flight distince distributed 
+"""
+
+#4.7.1: generate descriptive statistics
+
+numerical_summary = df_sample.describe().round(2)
+print(numerical_summary.to_string)
+"""count: the number of non-missing observations
+mean: tb, std: standard deviation, min,, mã"""
+
+#4.7.2: focus on important numerical cols:
+#in this project we will focus primarily on flight delays and weather
+
+important_numeric_cols = [
+    "DepDelay", # minute
+    "ArrDelay", # minute
+    "Distance", # mile
+    "CRSDeptime", #minute
+    "Cancelled" #binary indicator 
+]
+
+available_numeric_cols = [
+    col for col in important_numeric_cols
+    if col in df_sample.columns
+    and pd.api.types.is_numeric_dtype(df_sample[col])
+    #our list comprehension filters out columns that Pandas does not recognize as numeric:
+]
+print("\n--- 4.7.2 Important Numerical Columns ---")
+print(
+    (df_sample[available_numeric_cols].describe().round(2)).to_string()
+)
+#4.7.3 Inspect CRSDepTime
+print("\n--- 4.7.3 CRSDepTime Inspection ---")
+print("CRSDepTime dtype:", df_sample['CRSDepTime'].dtype)
+print("\n Sample values: ")
+print(df_sample['CRSDepTime'].head(10).to_list())
+
+
+# ============================================================
+# PART 5 - RUNTIME SUMMARY
+# ============================================================
+
+total_runtime_seconds = time.perf_counter() - SCRIPT_START_TIME,
+
+print("\\n" + "=" * 60)
+print("PART 5 - RUNTIME SUMMARY")
+print("=" * 60)
+
+print('\n')
+print(f"Total script runtime: {total_runtime_seconds:.2f} seconds")
+
+print(df_sample['FlightDate'].dtype)
