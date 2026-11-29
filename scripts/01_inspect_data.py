@@ -24,6 +24,8 @@ if not CONFIG_PATH.is_file():
         f"Configuration file not found: {CONFIG_PATH}"
     )
 
+
+
 #1.4 Load project configuration
 with open(CONFIG_PATH, "r", encoding = "utf-8") as file:
     config = yaml.safe_load(file)
