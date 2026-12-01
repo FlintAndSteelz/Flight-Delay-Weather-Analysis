@@ -61,7 +61,7 @@ def lam_sach_chuyen_bay(df_jfk: pd.DataFrame) -> pd.DataFrame:
     df_jfk = df_jfk.drop_duplicates()
 
     """Điền khuyết"""
-    df_jfk["CancellationCode"] = df_jfk["CancellationCode"].fillna("None")
+    df_jfk["CancellationCode"] = df_jfk["CancellationCode"].fillna("Not_Cancelled")
     df_jfk["Tail_Number"] = df_jfk["Tail_Number"].fillna("Unknown")
     cot_delay = [c for c in ["CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay"] if c in df_jfk.columns]
     if cot_delay:
@@ -74,7 +74,7 @@ def lam_sach_chuyen_bay(df_jfk: pd.DataFrame) -> pd.DataFrame:
     df_jfk["Flight_Number_Reporting_Airline"] = df_jfk["Flight_Number_Reporting_Airline"].astype(int)
 
     """Xủ lý lý do hủy chuyến, điền khuyết"""
-    ly_do_huy = {"A": "Carrier", "B": "Weather", "C": "NAS", "D": "Security", "NONE": "Not_Cancelled"}
+    ly_do_huy = {"A": "Carrier", "B": "Weather", "C": "NAS", "D": "Security", "NOT_CANCELLED": "Not_Cancelled"}
     df_jfk["CancellationReason"] = df_jfk["CancellationCode"].astype(str).str.strip().str.upper().map(ly_do_huy).fillna("Not_Cancelled")
 
     # Trích xuất giờ cất cánh dự kiến từ DepTimeBlk (VD: '0800-0859' -> 8) để làm khóa merge với thời tiết

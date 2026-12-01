@@ -1,25 +1,53 @@
+seed: 20262
 
-project:
-  name: Flight Delay and Weather Analysis
-  airport: JFK
+thong_tin_nhom:
+  nhom: "26"
+  thanh_vien: ["25280004", "25280048", "25280122"]
+  cau_hoi: "Thoi tiet bat loi tai san bay JFK lam tang ty le tre va huy chuyen cat canh len bao nhieu lan so voi dieu kien troi quang?"
 
-  start_year: 2023
-  end_year: 2025
+duong_dan:
+  tho_bts: "data/raw/bts/bts"
+  tho_iem: "data/raw/weather/iem_jfk_2022_2025.csv"
+  trung_gian_bts: "data/interim/JFK_Origin_All_48_Months.csv"
+  trung_gian_iem: "data/interim/IEM_JFK_Raw.csv"
+  sach_bts: "data/processed/JFK_Flights_Cleaned.csv"
+  sach_iem: "data/processed/JFK_Weather_Cleaned.csv"
+  sach_hop_nhat: "data/processed/JFK_Merged_Cleaned.csv"
+  thu_muc_hinh: "ket_qua/hinh"
+  thu_muc_bang: "ket_qua/bang"
+  tom_tat: "ket_qua/tom_tat.json"
+  nhat_ky: "ket_qua/nhat_ky.log"
 
-  flight_direction: departures
-
-  timezone: America/New_York
-
-data:
+nap_du_lieu:
   bts:
-    raw_dir: data/raw/bts
+    so_tep_chuan: 48
+    cot_loc: "Origin"
+    gia_tri_loc: "JFK"
+    cot_bat_buoc: ["Year", "Month", "FlightDate", "Origin", "Dest", "CRSDepTime", "DepDelay"]
+  iem:
+    ky_hieu_thieu: ["M"]
+    cot_bat_buoc: ["station", "valid", "tmpf", "sknt", "vsby", "p01i", "metar"]
 
-  weather:
-    raw_dir: data/raw/weather
-    station: JFK
+lam_sach:
+  mui_gio_dia_phuong: "America/New_York"
+  knn_neighbors: 5
+  muc_do_thoi_tiet:
+    Clear: 0
+    Fog_Mist: 1
+    Rain: 2
+    Snow_Ice: 3
+    Thunderstorm: 4
 
-  interim_dir: data/interim
-  processed_dir: data/processed
+phan_tich:
+  nguong_tre_phut: 15
+  khoa_ghep_chuyen_bay: ["FlightDate", "Sched_Dep_Hour"]
+  khoa_ghep_thoi_tiet: ["FlightDate", "Time"]
 
-results:
-  figures_dir: ket_qua/figures
+bieu_do:
+  dpi: 150
+  kich_thuoc_mac_dinh: [14, 6]
+  ten_tep_hinh:
+    h1: "h1_ty_le_tre_huy_theo_thoi_tiet.png"
+    h2: "h2_tuong_quan_spearman_va_tam_nhin.png"
+    h3: "h3_phan_tich_hang_khong_khi_clear.png"
+    h4: "h4_heatmap_thoi_tiet_va_taxiout.png"
