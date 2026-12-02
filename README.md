@@ -110,7 +110,6 @@ Flight-Delay-Weather-Analysis/
 │       ├── lop_co_so.py
 │       ├── nap.py
 │       ├── lam_sach.py
-│       ├── hop_nhat.py
 │       ├── phan_tich.py
 │       └── bieu_do.py
 ├── tests/
