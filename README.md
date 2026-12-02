@@ -52,7 +52,7 @@ python -m pip install -r requirements.txt
 
 ### 3. Sử dụng các script hỗ trợ
 
-Các script đang được chuẩn hóa tên tiếng Việt trên branch `refactor/chuan-hoa-tieng-viet`:
+Các script hỗ trợ tải và kiểm tra dữ liệu BTS đã được tổ chức trong thư mục scripts/. Đây là các công cụ chuẩn bị dữ liệu, không thay thế chương trình chính chay.py.
 
 ```powershell
 # Xem tham số của chương trình tải BTS tuần tự
@@ -119,10 +119,14 @@ Flight-Delay-Weather-Analysis/
 │   ├── test_phan_tich.py
 │   └── test_bieu_do.py
 ├── notebooks/
+│   ├── 1.0-khao-sat-ban-dau.ipynb
 ├── ket_qua/
 │   ├── hinh/
 │   └── bang/
-└── tai_lieu/
+├── tai_lieu/
+│   ├── BAO_CAO.pdf
+│   ├── SLIDE.pdf
+│   ├── tu_dien_du_lieu.md
 ```
 
 **Ghi chú:** Đây là sơ đồ kết hợp các file đã có trên máy đang phát triển và những file cần tạo tiếp. Chưa phải tất cả các file kiểm thử được liệt kê đều đã tồn tại. Các file trong `scripts/` đang được đổi tên; Git có thể thể hiện chúng dưới dạng xóa tên cũ và thêm tên mới cho đến khi commit.
@@ -194,7 +198,7 @@ Khi hoàn thành, nhóm sẽ cập nhật phần này bằng kết quả thực 
 - **Ngôn ngữ:** Python 3.13; nội dung và tên do nhóm tự định nghĩa ưu tiên tiếng Việt. Các tên thư viện, từ khóa Python và cột của nguồn dữ liệu giữ nguyên theo đặc tả kỹ thuật.
 - **Thư viện chính:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `PyYAML`, `pytest`; danh sách phụ thuộc thực tế nằm trong `requirements.txt`. `scikit-learn` có thể được sử dụng nếu cần, nhưng mô hình máy học không phải mục tiêu bắt buộc của đồ án giai đoạn này.
 - **Làm việc nhóm:** mỗi công việc phát triển trên branch riêng, mở Pull Request vào `main`, chỉ merge khi đã được review. Không push trực tiếp dữ liệu gốc, môi trường `.venv` hoặc kết quả sinh tự động.
-- **Trạng thái hiện tại:** nhóm đang chuẩn hóa tiếng Việt trên `refactor/chuan-hoa-tieng-viet`; các thành viên khác có thể đang có Pull Request riêng. Cần giải quyết xung đột và kiểm tra trước khi gộp vào `main`.
+- **Trạng thái hiện tại:** Trạng thái hiện tại: Nhóm đã chuẩn bị các script hỗ trợ dữ liệu và đang triển khai Configuration & OOP, gồm cau_hinh.py và lop_co_so.py. Các chức năng tiếp theo sẽ được phát triển trên branch cá nhân, review và tích hợp vào main.
 - **Kiểm thử mục tiêu:** tối thiểu 12 bài kiểm thử tự động theo đề bài, bao gồm trường hợp dữ liệu rỗng, thiếu cột bắt buộc, toàn giá trị thiếu và tính ổn định của hàm làm sạch.
 
 **Repository:** https://github.com/FlintAndSteelz/Flight-Delay-Weather-Analysis
