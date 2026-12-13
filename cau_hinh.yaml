@@ -20,3 +20,7 @@ data:
 
 results:
   figures_dir: ket_qua/hinh
+  tables_dir: ket_qua/bang
+
+analysis:
+  delay_threshold_minutes: 15 
