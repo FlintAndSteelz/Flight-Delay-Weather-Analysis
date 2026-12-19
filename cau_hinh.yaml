@@ -1,0 +1,108 @@
+seed: 20262
+thông tin nhóm:
+  nhóm: 26
+  MSVV-Tên thành viên:
+    - "25280004-Vũ Khánh Duy"
+    - "252800"
+
+  Câu hỏi nghiên cứu: >
+    Độ trễ trung bình và tỷ lệ chuyến bay khởi hành
+    trễ tại sân bay JFK khác nhau như thế nào
+    giữa các điều kiện thời tiết?
+project:
+  name: "Flight Delay and Weather Analysis"
+  airport: "JFK"
+  # Phạm vi phân tích, tính cả năm đầu và năm cuối.
+  start_year: 2023
+  end_year: 2025
+  flight_direction: "departures"  # Chuyến bay có Origin là JFK.
+  timezone: "America/New_York"  # Múi giờ địa phương của sân bay.
+
+data:
+  bts:
+    name: "Bureau of Transportation Statistics"
+    type: "zip"
+    raw_dir: "data/raw/bts"
+    source_url: "https://www.transtats.bts.gov/PREZIP/"
+
+  weather:
+    name: "Iowa Environmental Mesonet"
+    type: "csv"
+    raw_file: "data/raw/weather/iem_jfk_2022_2025.csv"
+    station: "JFK"
+    timezone: "UTC"  # Múi giờ của cột valid trong CSV IEM.
+    source_url: "https://mesonet.agron.iastate.edu/"
+  external_dir: "data/external"
+  interim_dir: "data/interim"
+  processed_dir: "data/processed"
+
+# cot_bat_buoc kiểm tra sự hiện diện của cột.
+# cot_thiet_yeu xác định các cột dùng để đếm giá trị thiếu.
+inspect:
+  bts:
+    cot_bat_buoc: [FlightDate, Origin, Dest, CRSDepTime, DepDelay, Cancelled]
+    cot_thiet_yeu: [FlightDate, Origin, Dest, CRSDepTime]
+    cot_thoi_gian: "FlightDate"
+    dinh_dang_thoi_gian: "%Y-%m-%d"
+    ky_hieu_thieu: [""]
+  iem:
+    cot_bat_buoc: [station, valid, tmpf, sknt, vsby, p01i]
+    cot_thiet_yeu: [station, valid]
+    cot_thoi_gian: "valid"
+    dinh_dang_thoi_gian: "%m/%d/%Y %H:%M"
+    ky_hieu_thieu: ["", "M"]
+
+# Tham số cho các bước làm sạch và phân tích sau khi nạp.
+cleaning:
+  chuan_hoa_ma_san_bay:
+    KJFK: "JFK"
+
+  ky_hieu_mua_vet: "T"
+  gia_tri_mua_vet: 0.001
+
+  bts:
+    loai_ban_ghi_trung: true
+
+    chuan_hoa_ma_huy:
+      A: "Carrier"
+      B: "Weather"
+      C: "NAS"
+      D: "Security"
+
+  iem:
+    loai_ban_ghi_trung: true
+
+    gioi_han_do_am: [0, 100]
+    toc_do_gio_toi_thieu: 0
+
+    nhom_thoi_tiet:
+      - "Clear"
+      - "Fog_Mist"
+      - "Rain"
+      - "Snow_Ice"
+      - "Thunderstorm"
+      - "Unknown"
+
+# Ghép quan trắc cùng trạm tại hoặc trước giờ khởi hành dự kiến.
+merge:
+  timezone: "UTC"
+  max_lech_phut: 60
+  output_file: "chuyen_bay_thoi_tiet.csv"
+  how: "left"
+  direction: "backward"
+
+  flight_time: "thoi_diem_khoi_hanh_du_kien"
+  weather_time: "valid"
+
+  flight_station: "Origin"
+  weather_station: "station"
+
+analysis:
+  nguong_tre_phut: 15  # DepDelay từ 15 phút trở lên được tính là trễ.
+
+results:
+  figures_dir: "ket_qua/hinh"
+  tables_dir: "ket_qua/bang"
+  summary_file: "ket_qua/tom_tat.json"
+  log_file: "ket_qua/nhat_ky.log"
+  dpi: 150
