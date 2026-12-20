@@ -1,9 +1,26 @@
 import pandas as pd
 
+
+def bo_sung_cot_thoi_gian(df: pd.DataFrame) -> pd.DataFrame:
+    """bổ sung year và month từ Flight date """
+    df_clean = df.copy()
+    if "Year" not in df_clean.columns or 'Month' not in df_clean.columns:
+        ngay_bay = pd.to_datetime(df_clean['FlightDate'], errors = 'raise')
+
+        if "Year" not in df_clean.columns:
+            df_clean["Year"] = ngay_bay.dt.year
+
+        if "Month" not in df_clean.columns:
+            df_clean["Month"] = ngay_bay.dt.month
+
+    return df_clean
+
 def dem_chuyen_theo_nam(df: pd.DataFrame, nhom = None) -> pd.DataFrame:
     """đếm số chuyến KO bị hủy theo năm"""
     if nhom is None:
         nhom = ['Year']
+    if "Year" not in df.columns or ("Month" in nhom and "Month" not in df.columns):
+        df = bo_sung_cot_thoi_gian(df)
     df_ko_huy = df.loc[df['Cancelled'] == 0]
 
     ket_qua = (
@@ -54,7 +71,7 @@ def dem_chuyen_theo_nam(df: pd.DataFrame, nhom = None) -> pd.DataFrame:
 #tiếp theo chúng ta phân tích chất lượng phép thời tiết vào bts
 def chat_luong_ghep_theo_thang(df: pd.DataFrame) -> pd.DataFrame:
     """Thống kê chuyến được ghép thời tiết vào tháng"""
-
+    df = bo_sung_cot_thoi_gian(df)
     ket_qua = (df.groupby(['Year', 'Month'])
                .agg(
                    so_chuyen = ('Year', 'size'),
@@ -88,17 +105,3 @@ def phan_phoi_khoang_tre(df: pd.DataFrame) -> pd.DataFrame:
     return ket_qua
 
 
-def tao_dac_trung_thoi_gian(df: pd.DataFrame) -> pd.DataFrame:
-    """tạo các cột thời gian để phân tích"""
-    df_clean = df.copy()
-
-    df_clean['local_hour'] = (df_clean['CRSDepTime'] // 100) % 24
-    #chuyển flightdate thành datetime rồi lấy năm-tháng
-    ngay_bay = pd.to_datetime(df['FlightDate'])
-    df_clean['month'] = ngay_bay.dt.strftime('%Y-%m')
-    #sao chép thứ trong tuần
-    df_clean['week_day'] = df_clean['DayOfWeek']
-
-    #true Nếu chuyến không bị hủy
-    df_clean['eligible_departure']= df_clean['cancelled'] == 0
-    return df_clean
