@@ -1,294 +1,204 @@
-# Flight-Delay-Weather-Analysis
-Flight Delay and Weather Analysis at JFK Airport
+# Phân tích chậm chuyến bay và điều kiện thời tiết tại sân bay JFK
 
+**Tên repository:** `Flight-Delay-Weather-Analysis`  
+**Học phần:** Python cho Khoa học Dữ liệu  
+**Nhóm thực hiện:** 03 thành viên  
+**Phạm vi nghiên cứu:** Các chuyến bay khởi hành từ sân bay John F. Kennedy (JFK), New York, giai đoạn **2023–2025**.
 
-An Exploratory Data Science Project on Flight Delays and Weather Conditions at John F.Kenedy International Airport (JFK)
+Dự án sử dụng Python để thu thập, kiểm tra, làm sạch, kết hợp và phân tích **hai nguồn dữ liệu độc lập**: dữ liệu chuyến bay của Cục Thống kê Giao thông Vận tải Hoa Kỳ (BTS) và dữ liệu quan trắc thời tiết từ Iowa Environmental Mesonet (IEM). Mục tiêu là tìm hiểu những điều kiện thời tiết có liên quan đến tình trạng chậm chuyến, mô tả sự khác biệt theo thời gian và hãng hàng không, rồi trình bày kết quả bằng bảng thống kê và biểu đồ.
 
-## 1. Project Overview
+> **Trạng thái dự án:** Đang phát triển. Repository đã có các công cụ hỗ trợ tải và khảo sát dữ liệu; các module xử lý chính, chương trình chạy toàn bộ quy trình, bài kiểm thử và kết quả cuối cùng chưa được xác nhận hoàn thiện. README này mô tả trạng thái đang làm việc, không công bố kết quả nghiên cứu chưa được kiểm chứng.
 
-This project aims to analyze flight delays at John F.Kenedy International Airport (JFK) and investigate the potential relationships between flight delays and weather conditions 
+## Cau hoi phan tich
 
-The project uses historical flight data and weather data to explore delay patterns, identify potential contributing factors, and generate meaningful insights through data analysis and visualization
+Dự án tập trung trả lời các câu hỏi:
 
-The project follows a structured Data Science workflow, including data collection, data cleaning, data integration, exploratory data analysis (EDA), and visualization
+1. Những yếu tố thời tiết nào (ví dụ: mưa, tuyết, tầm nhìn, gió, nhiệt độ) có mối liên hệ với tình trạng chậm chuyến tại JFK?
+2. Tỷ lệ và mức độ chậm chuyến thay đổi như thế nào theo giờ, ngày, tháng và mùa trong giai đoạn 2023–2025?
+3. Tình trạng chậm chuyến khác nhau như thế nào giữa các hãng hàng không khai thác tại JFK?
+4. Các chỉ số chậm chuyến thay đổi ra sao trước, trong và sau những đợt thời tiết bất thường hoặc sự kiện lớn được lựa chọn trên cơ sở dữ liệu?
 
-## 2. Research Objectives
+**Lưu ý phương pháp:** Mối liên hệ thống kê không tự chứng minh quan hệ nhân quả. Không chỉ chọn các chuyến có `WeatherDelay > 0`, vì cách lọc đó sẽ bỏ qua phần lớn chuyến bay cần thiết để so sánh.
 
-The main objectives of this project are:
-- Analyze historical flight delay patterns at JFK Airport
-- Examine the distribution and characteristics of flight delays 
-- Investigate the relationship between weather conditions and flight delays
-- Identify weather conditions that may be associated with increased flight delays
-- Present findings through statistical analysis and data visualization 
+## Nguon du lieu
 
-## 3. Data source 
+| Nguồn | Đơn vị cung cấp | Nội dung | Thư mục lưu |
+|---|---|---|---|
+| Chuyến bay | Bureau of Transportation Statistics (BTS) | Ngày bay, sân bay đi/đến, hãng hàng không, thời gian dự kiến/thực tế và các chỉ tiêu trễ chuyến | `data/raw/bts/` |
+| Thời tiết | Iowa Environmental Mesonet (IEM) | Quan trắc thời tiết tại trạm JFK theo thời điểm, với các biến phụ thuộc dữ liệu được tải | `data/raw/weather/` |
 
-The project uses two main categories of data: 
+- **Giai đoạn phân tích chính:** 01/01/2023–31/12/2025. Nhóm đã chuẩn bị các tệp BTS theo tháng cho 2022–2025; dữ liệu năm 2022 được giữ để phục vụ khảo sát hoặc mở rộng, **không mặc nhiên đưa vào kết quả chính**.
+- **Phạm vi chuyến bay:** Các chuyến **khởi hành** từ JFK (`Origin == "JFK"`). Cần xử lý riêng chuyến hủy hoặc chuyển hướng khi tính các chỉ số trễ.
+- **Kết hợp nguồn dữ liệu:** Dự kiến liên kết theo thời điểm chuyến bay và quan trắc thời tiết gần tương ứng, sau khi thống nhất múi giờ `America/New_York` và kiểm tra các trường hợp đổi giờ mùa hè.
+- **Yêu cầu quy mô:** Phấn đấu bảo đảm bảng sau hợp nhất có ít nhất 20.000 dòng hợp lệ, đồng thời thống kê rõ các dòng không ghép được dữ liệu thời tiết.
 
-### 3.1 Flight Data
-- Source: Bureau of Transportation Statistics (BTS)
-- Description: Historical flight information, including scheduled and actual departure/arrival information and delay-related variables 
-- Storage location: data/raw/bts/
+**Nguyên tắc dữ liệu:** Giữ nguyên dữ liệu gốc trong `data/raw/`. Các tệp dữ liệu lớn không được commit lên GitHub; mỗi thành viên tự chuẩn bị dữ liệu theo hướng dẫn nhóm. Ghi rõ đường dẫn nguồn, thời điểm thu thập và điều kiện sử dụng trong báo cáo cuối kỳ.
 
-### 3.2 Weather Data
+## Cach chay
 
-- Source: TODO - Specify the selected weather data provider
-- Description: Historical weather observations relevant to JFK Airport
-- Storage location: data/raw/weather/ 
+### 1. Chuẩn bị môi trường
 
-Note: Raw datasets are not stored in this GitHub repository. Each team member is responsible for obtaining the required datasets and placing them in the designated directories according the project instructions 
+Yêu cầu **Python 3.13**. Từ thư mục gốc của repository, mở PowerShell:
 
-## 4. Project Structure  
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
-The repository is organized as follows:
+### 2. Chuẩn bị dữ liệu đầu vào
+
+Đặt các tệp ZIP BTS trong `data/raw/bts/` và tệp CSV thời tiết IEM trong `data/raw/weather/`. Kiểm tra đường dẫn trong `cau_hinh.yaml` trước khi chạy.
+
+### 3. Sử dụng các script hỗ trợ
+
+Các script hỗ trợ tải và kiểm tra dữ liệu BTS đã được tổ chức trong thư mục scripts/. Đây là các công cụ chuẩn bị dữ liệu, không thay thế chương trình chính chay.py.
+
+```powershell
+# Xem tham số của chương trình tải BTS tuần tự
+python scripts/tai_bts_2022_2025.py --help
+
+# Xem tham số của chương trình tải BTS song song
+python scripts/tai_bts_6_luong.py --help
+
+# Khảo sát dữ liệu BTS đã tải (cần có dữ liệu đầu vào)
+python scripts/kiem_tra_du_lieu.py
+```
+
+Các lệnh `--help` chỉ hiển thị cách sử dụng. Lệnh khảo sát cần có dữ liệu thật và cấu hình phù hợp. Xem thêm `scripts/README.md` sau khi file này được cập nhật.
+
+> Nếu đang ở branch `main` trước khi PR chuẩn hóa được gộp, tên script vẫn có thể là `inspect_data.py`, `download_bts_2022_2025.py` và `download_bts_6_workers.py`.
+
+### 4. Chạy quy trình chính (đang phát triển)
+
+Điểm vào chính theo thiết kế đồ án là `chay.py`. Giao diện dự kiến:
+
+```powershell
+python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
+```
+
+**Chưa coi đây là lệnh chạy được:** `chay.py` hiện chưa được xác nhận hoàn thiện. Khi tích hợp xong, các giá trị giai đoạn dự kiến là `nap`, `lam-sach`, `phan-tich`, `bieu-do`, `tat-ca`. Chương trình phải chạy từ dữ liệu đầu vào, tạo lại kết quả và ghi nhật ký mà không phụ thuộc vào notebook.
+
+## Cau truc thu muc
+
+Cấu trúc đang sử dụng và các thư mục dự kiến của dự án:
 
 ```text
 Flight-Delay-Weather-Analysis/
-│
+├── .gitignore
+├── README.md
+├── PHAN_CONG.md
+├── requirements.txt
+├── cau_hinh.yaml
+├── chay.py
 ├── data/
 │   ├── raw/
 │   │   ├── bts/
 │   │   └── weather/
+│   ├── external/
 │   ├── interim/
 │   └── processed/
-│
-├── ket_qua/
-│   └── figures/
-│
-├── notebooks/
-│
+├── scripts/
+│   ├── README.md
+│   ├── kiem_tra_du_lieu.py
+│   ├── tai_bts_2022_2025.py
+│   └── tai_bts_6_luong.py
 ├── src/
 │   └── flight_weather/
 │       ├── __init__.py
-│       ├── analyzer.py
-│       ├── data_cleaner.py
-│       ├── data_loader.py
-│       ├── data_merger.py
-│       ├── data_source.py
-│       └── visualizer.py
-│
-├── tai_lieu/
-│
+│       ├── cau_hinh.py
+│       ├── lop_co_so.py
+│       ├── nap.py
+│       ├── lam_sach.py
+│       ├── phan_tich.py
+│       └── bieu_do.py
 ├── tests/
-│
-├── cau_hinh.yaml
-├── chay.py
-├── PHAN_CONG.md
-├── README.md
-├── requirements.txt
-└── .gitignore
+│   ├── du_lieu_mau/
+│   ├── test_nap.py
+│   ├── test_lam_sach.py
+│   ├── test_phan_tich.py
+│   └── test_bieu_do.py
+├── notebooks/
+│   ├── 1.0-khao-sat-ban-dau.ipynb
+├── ket_qua/
+│   ├── hinh/
+│   └── bang/
+├── tai_lieu/
+│   ├── BAO_CAO.pdf
+│   ├── SLIDE.pdf
+│   ├── tu_dien_du_lieu.md
 ```
 
+**Ghi chú:** Đây là sơ đồ kết hợp các file đã có trên máy đang phát triển và những file cần tạo tiếp. Chưa phải tất cả các file kiểm thử được liệt kê đều đã tồn tại. Các file trong `scripts/` đang được đổi tên; Git có thể thể hiện chúng dưới dạng xóa tên cũ và thêm tên mới cho đến khi commit.
 
+- `data/raw/`: dữ liệu nguồn nguyên gốc, không chỉnh sửa trực tiếp.
+- `data/interim/`: dữ liệu trung gian.
+- `data/processed/`: dữ liệu sạch và dữ liệu đã hợp nhất.
+- `scripts/`: công cụ tải/khảo sát dữ liệu; không thay thế chương trình chính `chay.py`.
+- `src/flight_weather/`: các module xử lý theo thiết kế OOP.
+- `tests/`: các bài kiểm thử tự động và dữ liệu mẫu nhỏ.
+- `ket_qua/`: bảng, biểu đồ và các kết quả do chương trình tạo ra.
+- `tai_lieu/`: báo cáo, slide và tài liệu mô tả dữ liệu.
 
-Directory descriptions:
+## Danh sach lop
 
-data/raw/ -> stores original flight and weather datasets 
+Thiết kế hướng đối tượng dự kiến (tên và phân công trách nhiệm có thể được điều chỉnh trong quá trình triển khai):
 
-data/interim/ -> stores intermediate data generated during processing
+| Lớp | Module | Trách nhiệm |
+|---|---|---|
+| `CauHinh` | `cau_hinh.py` | Đọc và kiểm tra cấu hình YAML; cung cấp thông số và đường dẫn |
+| `NguonDuLieu` | `lop_co_so.py` | Lớp cơ sở trừu tượng (ABC), định nghĩa giao diện đọc dữ liệu |
+| `NguonBTS` | `nap.py` | Nạp dữ liệu chuyến bay từ các file BTS ZIP/CSV |
+| `NguonIEM` | `nap.py` | Nạp dữ liệu quan trắc thời tiết IEM |
+| Các lớp điều phối/xử lý khác | Các module tương ứng | Làm sạch, hợp nhất, phân tích và trực quan hóa nếu cần |
 
-data/processed/ -> stores cleaned and integrated datasets ready for analysis 
+Mục tiêu thiết kế là thể hiện **kế thừa, đa hình, composition, phương thức đặc biệt, `@property`, phương thức tĩnh hoặc phương thức lớp và ngoại lệ tự định nghĩa** bằng chức năng có ý nghĩa thực tế, không tạo lớp chỉ để đủ số lượng.
 
-ket_qua/ -> stores generated analysis results and visualizations
+Các **hàm công khai theo giao diện đồ án** cần được hoàn thiện và xuất từ `src/flight_weather/__init__.py`:
 
-notebooks/  -> contains Jupyter notebooks for exploration and experimentation
+```python
+nap_du_lieu(duong_dan)
+lam_sach(df)
+thong_ke_lam_sach(truoc, sau)
+tong_hop(df, theo)
+tra_loi_cau_hoi(df)
+ve_bieu_do(df, thu_muc_ra)
+```
 
-src/  -> contains the main Python source code
+Tên hàm và chữ ký chi tiết phải được kiểm tra lại theo đề bài khi hoàn thiện; đoạn trên nhằm thể hiện đúng định hướng giao diện, **không khẳng định các hàm đã được triển khai**.
 
-tests/  -> contain project tests 
+## Quyet dinh lam sach du lieu
 
-tai_lieu/ -> stores project documentaion and supporting materials 
+Các nguyên tắc làm sạch và tích hợp dự kiến:
 
+1. **Lọc đúng phạm vi:** chọn các bản ghi có sân bay xuất phát JFK và thời gian thuộc 2023–2025; vẫn lưu thống kê trước và sau lọc.
+2. **Giá trị thiếu:** phân biệt biến thiếu dữ liệu với những tình huống nghiệp vụ như hủy chuyến; không thay thế giá trị thiếu bằng 0 một cách tùy tiện.
+3. **Bản ghi trùng:** xác định khóa nhận dạng chuyến bay phù hợp trước khi loại bỏ trùng; thống kê số bản ghi bị loại.
+4. **Kiểu dữ liệu:** chuẩn hóa ngày giờ, biến số và các cột phân loại; kiểm tra dữ liệu không hợp lệ trước khi chuyển kiểu.
+5. **Thời gian và thời tiết:** thống nhất múi giờ; tránh ghép quan trắc sau thời điểm tham chiếu nếu điều đó gây sai lệch phân tích; thống kê các chuyến không ghép được.
+6. **Khả năng lặp lại:** không ghi đè dữ liệu gốc, không biến đổi DataFrame đầu vào ngay tại chỗ trong hàm làm sạch, và ghi rõ các quyết định xử lý.
 
-### Main Python modules
+Các chỉ số theo dõi chất lượng làm sạch gồm: `gia_tri_thieu`, `ban_ghi_trung`, `kieu_sai` và `danh_muc_chuan_hoa` theo quy định của đồ án. Phần này sẽ được cập nhật bằng số liệu thực tế sau khi chạy pipeline.
 
-data_source.py  -> handles data source-relate operations
+## Ket qua chinh
 
-data_loader.py -> loads datasets into the project
+**Chưa có kết quả phân tích cuối cùng được xác nhận.** Không đưa ra tỷ lệ chậm chuyến, hệ số tương quan hoặc kết luận về thời tiết khi chưa xử lý và kiểm tra đủ hai nguồn dữ liệu.
 
-data_cleaner.py -> performs data cleaning and preparation
+Các sản phẩm dự kiến:
 
-data_merger.py -> integrates flight and weather datasets
+- Bảng thống kê số chuyến bay, tỷ lệ chậm và thời gian chậm theo thời gian và hãng hàng không.
+- Bảng mô tả chất lượng dữ liệu trước/sau làm sạch, số lượng bản ghi ghép thành công.
+- Biểu đồ phân bố trễ chuyến, biến động theo thời gian và mối liên hệ với các điều kiện thời tiết.
+- Các tệp kết quả trong `ket_qua/bang/`, `ket_qua/hinh/`, cùng báo cáo/slide trong `tai_lieu/`.
 
-analyzer.py -> perform data analysis
+Khi hoàn thành, nhóm sẽ cập nhật phần này bằng kết quả thực tế có thể tái tạo từ `chay.py`.
 
-visualizer.py -> creates charts and visualizations
+## Moi truong
 
-chay.py -> main project entry point 
+- **Ngôn ngữ:** Python 3.13; nội dung và tên do nhóm tự định nghĩa ưu tiên tiếng Việt. Các tên thư viện, từ khóa Python và cột của nguồn dữ liệu giữ nguyên theo đặc tả kỹ thuật.
+- **Thư viện chính:** `pandas`, `numpy`, `matplotlib`, `seaborn`, `PyYAML`, `pytest`; danh sách phụ thuộc thực tế nằm trong `requirements.txt`. `scikit-learn` có thể được sử dụng nếu cần, nhưng mô hình máy học không phải mục tiêu bắt buộc của đồ án giai đoạn này.
+- **Làm việc nhóm:** mỗi công việc phát triển trên branch riêng, mở Pull Request vào `main`, chỉ merge khi đã được review. Không push trực tiếp dữ liệu gốc, môi trường `.venv` hoặc kết quả sinh tự động.
+- **Trạng thái hiện tại:** Trạng thái hiện tại: Nhóm đã chuẩn bị các script hỗ trợ dữ liệu và đang triển khai Configuration & OOP, gồm cau_hinh.py và lop_co_so.py. Các chức năng tiếp theo sẽ được phát triển trên branch cá nhân, review và tích hợp vào main.
+- **Kiểm thử mục tiêu:** tối thiểu 12 bài kiểm thử tự động theo đề bài, bao gồm trường hợp dữ liệu rỗng, thiếu cột bắt buộc, toàn giá trị thiếu và tính ổn định của hàm làm sạch.
 
-
-## 5. Technologies and Tools
-
-The project uses the following technologgies:
-
-- Python 3.13.xx
-- Git and Github for version control and collaboration
-- Jupyter Notebook for data exploration 
-- Python libraries listed in requirements.txt
-
-## 6. Installation Guide
-
-Follow these instructions to set up the project on a local personal computer
-
-### Step 1: Clone the repository
-
-Command: 
--> git clone https://github.com/FlintAndSteelz/Flight-Delay-Weather-Analysis.git
-
-Navigate to the project directory:
--> cd Flight-Delay-Weather-Analysis
-
-### Step 2: Create a virtual environment
-
-Make sure Python 3.13.xx is installed 
--> py -3.13 -m venv .venv
-
-### Step 3: Activate the virtual environment 
-
-For Window PowerShell:
--> .\.venv\Scripts\Activate.ps1
-
-### Step 4: install dependencies
-
--> python -m pip install --upgrade pip
--> python -m pip install -r requirements.txt
-
-## 7. Data Preparation
-
-### 7.1 Data Sources
-This project uses two datasets covering January 1 - March 31, 2025
-
-Flight Data – Bureau of Transportation Statistics (BTS)
-    _Dataset: Airline On-Time Performance
-    _Airport John F.Kennedy International Airport (JFK)
-    _Source: https://www.transtats.bts.gov/PREZIP/
-
-Weather Data – Iowa Environmental Mesonet (IEM)
-    _Dataset: Historical ASOS Weather Observations
-    _Station: JFK
-    _Source: https://mesonet.agron.iastate.edu/request/download.phtml?network=NY_ASOS
-### 7.2 Shared Dataset - Google Drive
-Google Drive: https://drive.google.com/drive/folders/1rcirCM06_SSS7WX8mdmfyVUiZjYcAQVN?usp=drive_link
-
-To avoid downloading the same multiple times, all team members will use the shared dataset stored on GG Drive
-The original data files are not stored in this GitHub repository
-
-### 7.3 Required Dataset Files
-BTS Flight Data
-Download the following three ZIP files:
-    _On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip
-    _On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_2.zip
-    _On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_3.zip
-Place them inside data/raw/bts/.
-
-IEM Weather Data
-    _JFK.csv
-Place the weather file inside data/raw/weather/.
-
-### 7.4 Expected Directory Structure
-data/
-└── raw/
-    ├── bts/
-    │   ├── On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip
-    │   ├── On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_2.zip
-    │   └── On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_3.zip
-    └── weather/
-        └── JFK.csv
-### 7.5 Installation Instructions
-
-1. Clone the GitHub repository.
-2. Follow Section 6 – Installation Guide to set up the Python environment.
-3. Download the shared dataset from Google Drive.
-4. Place the BTS ZIP files inside data/raw/bts/.
-5. Place the IEM CSV file inside data/raw/weather/.
-6. Keep the original filenames unchanged.
-7. Once the data inspection script is implemented with ZIP support, run:
-    python scripts/01_inspect_data.py
-
-### 7.6 Important rules
-    _Do not modify or overwrite the original raw datasets
-    _Do not commit large datasets on GitHub
-    _Do not commit virtual environments or sensitive creditials
-    _All team members must use the same dataset version
-    _Any dataset updates must be communicated to the team
-    _Python source code must be shared through this GitHUb
-    
-
-
-## 8. Project workflow
-
-THe project follows the general Data Science workflow below: 
-
-1. Data Collection
-2. Data Loading
-3. Data Cleaning and Preparation
-4. Flight and Weather Data Integration
-5. Exploratory Data Analysis (EDA)
-6. Statistical Analysis 
-7. Data visualization
-8. Intepretation of Results
-9. Final Reporting 
-
-## 9. How to run the project
-
-The main entry point is: 
--> chay.py
-
-The intended execution command is:
--> python chay.py
-
-The execution workflow and required input files will be documented further as the project implemeation is completed
-
-## 10. Team collaboration
-
-This project is developed collaboratively using Git and Github
-
-Team members should follow these guidelines:
-
-1. Pull the latest version of the main branch before starting new work
-2. Create a separate branch for each assigned task
-3. Never commit or push changes directly to the main branch. All changes must be submitted through feature branches and Pull Requests. Only reviewed and approved changes can be merged into main.
-4. Commit changes with cleare and meaningful messages
-5. Push completed work to the corresponding feature branch (sub-branch which is created for your own)
-6. Create a pull request for code review
-7. Merge changes into main only after the review process
-
-*** Some basic git commands:
-
-1/ Update the main branch (pull code mới nhất từ github)
--> git switch main
--> git pull origin main
-
-2/ Create a feature branch (tạo branch riêng để làm việc) 
--> git switch -c feature/your-task-name
-
-3/ Check status
--> git status 
-
-4/ Stage changes (đưa những file đã sửa vào Staging) 
--> git add .
-
-5/ Commit changes (lưu lại những phiên bản thay đổi)
--> git commit -m "Describe your changes"
-
-6/ Push the feature branch (Đẩy branch lên github) 
--> git push -u origin feature/your-task-name 
-
-7/ Create Pull Request for The Leader to accept 
-
-## 11. Team Members
-See PHAN_CONG.md for the project team structure, assinged responsibilities, and task distribution
-
-## 12. Project Status
-
-Current status: Project setup and development in progress
-
-The repository structure, development environment, data processing modules, and analysis workflow will be progressively completed and updated throughout the proejct
-
-Repository: https://github.com/FlintAndSteelz/Flight-Delay-Weather-Analysis
-
-
-Project: Flight Delay & Weather Analysis at JFK Airport
-
-
-
+**Repository:** https://github.com/FlintAndSteelz/Flight-Delay-Weather-Analysis
