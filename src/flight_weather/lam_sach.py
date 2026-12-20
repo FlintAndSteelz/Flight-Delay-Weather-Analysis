@@ -9,10 +9,10 @@ def loc_jfk(df: pd.DataFrame) -> pd.DataFrame:
 
     #check sự tồn tại của cột origin
     if "Origin" not in df.columns:
-        raise ValueError("thiếu cột origin")
+        raise ValueError("thiếu cột ORIGIN")
     #lọc các chuyến bay khởi hành từ jfk
     df_jfk = df[df['Origin'] == "JFK"]
-    return df_jfk
+    return df_jfk.copy()
 
 
 def thong_ke_missing(df: pd.DataFrame) -> pd.DataFrame:
