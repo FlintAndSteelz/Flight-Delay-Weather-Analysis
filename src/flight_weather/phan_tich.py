@@ -105,3 +105,14 @@ def phan_phoi_khoang_tre(df: pd.DataFrame) -> pd.DataFrame:
     return ket_qua
 
 
+def bang_thong_tin_co_ban(df: pd.DataFrame)-> dict[str, pd.DataFrame]:
+    """tạo các bảng thống kê thông tin cơ bản """
+    cac_bang = {
+        "theo_nam": dem_chuyen_theo_nam(df, nhom=["Year"]),
+        "theo_thang": dem_chuyen_theo_nam(df, nhom=['Month']),
+        "theo_gio": dem_chuyen_theo_nam(df, nhom=['local_hour']),
+        "theo_thu": dem_chuyen_theo_nam(df, nhom=["weekday"]),
+        "theo_mua": dem_chuyen_theo_nam(df, nhom =['season']),
+        "theo_hang": dem_chuyen_theo_nam(df, nhom=['Reporting_Airline']),
+    }
+    return cac_bang
