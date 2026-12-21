@@ -1,0 +1,6 @@
+FlightDate,Origin,Dest,Reporting_Airline,CRSDepTime,DepDelay,Cancelled
+2025-01-01,KJFK,BOS,AA,2400,-5,0
+2025-01-02,JFK,BOS,AA,900,15,0
+2025-01-02,JFK,BOS,AA,900,15,0
+2025-01-03,LAX,BOS,AA,900,abc,0
+2025-01-03,JFK,,AA,900,1,0

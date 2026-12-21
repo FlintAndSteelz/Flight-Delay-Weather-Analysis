@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân tích chuyến bay JFK</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+
+    body {
+        margin: 0;
+        background: #edf4f5;
+        color: #18333e;
+        font: 16px/1.6 'Segoe UI', sans-serif
+    }
+
+    header {
+        background: #133844;
+        color: white;
+        padding: 2.5rem max(5%, calc((100% - 1020px)/2))
+    }
+
+    h1 {
+        font-size: clamp(2rem, 5vw, 3.3rem);
+        line-height: 1.1;
+        margin: .5rem 0
+    }
+
+    main {
+        max-width: 1060px;
+        margin: auto;
+        padding: 1rem
+    }
+
+    article,
+    aside,
+    nav {
+        background: white;
+        padding: 1.4rem;
+        margin-bottom: 1rem;
+        border: 1px solid #d9e4e9;
+        border-radius: 12px
+    }
+
+    h2 {
+        margin: 0 0 1rem;
+        line-height: 1.25
+    }
+
+    a {
+        color: #006b62
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums
+    }
+
+    caption {
+        text-align: left;
+        font-weight: 600;
+        margin-bottom: .5rem
+    }
+
+    th,
+    td {
+        text-align: left;
+        padding: .45rem;
+        border-bottom: 1px solid #d9e4e9
+    }
+
+    thead {
+        background: #e4f2ee
+    }
+
+    .tab {
+        overflow: auto
+    }
+
+    footer {
+        font-size: .9rem;
+        color: #435c6b
+    }
+
+    @media print {
+        header {
+            background: white;
+            color: #18333e;
+            padding: 0
+        }
+
+        article {
+            break-inside: avoid
+        }
+
+        nav {
+            display: none
+        }
+    }
+</style>
+
+<body>
+    <header>Phân tích dữ liệu · 2023–2025<h1>Thời tiết và gián đoạn chuyến bay tại JFK</h1>
+        <p>361.156 chuyến theo lịch · 21,494% trễ từ 15 phút · 2,067% hủy</p>
+    </header>
+    <main>
+        <nav aria-label="Mục lục">
+            <h2>Tám phát hiện</h2>
+            <ol>
+                <li><a href="#i1">Thời tiết bất lợi đi kèm tỷ lệ hủy cao gấp 2,18 lần</a></li>
+                <li><a href="#i2">Dông có mức gián đoạn cao nhất trong các nhóm hiện tượng</a></li>
+                <li><a href="#i3">Tỷ lệ trễ và hủy tăng theo lượng giáng thủy</a></li>
+                <li><a href="#i4">Nhiều điều kiện bất lợi cùng xuất hiện đi kèm mức gián đoạn cao hơn</a></li>
+                <li><a href="#i5">Các chuyến buổi tối ghi nhận tỷ lệ trễ cao hơn</a></li>
+                <li><a href="#i6">Mùa hè có tỷ lệ trễ và hủy cao nhất</a></li>
+                <li><a href="#i7">Độ trễ có dấu hiệu lan truyền giữa các lượt khởi hành của cùng máy bay</a></li>
+                <li><a href="#i8">Thời tiết chiếm 3,43% số phút trễ đến được BTS phân loại</a></li>
+            </ol>
+        </nav>
+        <aside>
+            <h2>Cách đọc số liệu</h2>
+            <p>Tỷ lệ trễ tính trên các chuyến có dữ liệu trễ hợp lệ. Tỷ lệ hủy tính trên các chuyến theo lịch. Phút trễ
+                trung bình tính cả giá trị 0 của chuyến đúng giờ hoặc đi sớm.</p>
+            <p>Nhóm bất lợi đạt ít nhất một ngưỡng gồm giáng thủy ≥ 0,1 inch trong giờ qua, gió ≥ 20 knot hoặc tầm nhìn
+                dưới 3 dặm. Nhóm tham chiếu có đủ ba số đo và không đạt ngưỡng nào. Các bảng mô tả mối liên hệ trong dữ
+                liệu lịch sử. Các ứng dụng đề xuất cần kiểm định trên dữ liệu mới.</p><a
+                href="../ket_qua/tom_tat.json">Tóm tắt lần chạy</a> · <a href="../ket_qua/bang/MUC_LUC.csv">Mục lục
+                CSV</a> · <a href="tu_dien_du_lieu.md">Từ điển dữ liệu</a>
+        </aside>
+        <article id="i1">
+            <h2>1. Thời tiết bất lợi đi kèm tỷ lệ hủy cao gấp 2,18 lần</h2>
+            <div class="tab">
+                <table>
+                    <caption>So sánh nhóm tham chiếu và bất lợi</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Nhóm</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                            <th scope="col">Phút trễ TB</th>
+                            <th scope="col">Hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Tham chiếu</th>
+                            <td>20,695%</td>
+                            <td>16,519</td>
+                            <td>1,850%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Bất lợi</th>
+                            <td>28,891%</td>
+                            <td>26,736</td>
+                            <td>4,026%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Chênh lệch trễ là 8,196 điểm phần trăm. Khi đối chiếu cùng năm-tháng và giờ dự kiến, chênh lệch là 8,461
+                điểm phần trăm.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Dùng dự báo để chuẩn bị phương án đổi lịch và nguồn lực dự phòng.
+            </p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/bat_loi.csv">03_thoi_tiet/bat_loi.csv</a> · Dòng 2–3 ·
+                        ty_le_cham_pct, phut_cham_tb, ty_le_huy_pct</li>
+                    <li><a href="../ket_qua/bang/04_so_sanh/cung_thang_gio.csv">04_so_sanh/cung_thang_gio.csv</a> · Dòng
+                        2 · chenh_cung_lich_diem_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i2">
+            <h2>2. Dông có mức gián đoạn cao nhất trong các nhóm hiện tượng</h2>
+            <div class="tab">
+                <table>
+                    <caption>So sánh năm nhóm hiện tượng</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Hiện tượng</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                            <th scope="col">Phút trễ TB</th>
+                            <th scope="col">Hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Không ghi nhận</th>
+                            <td>20,468%</td>
+                            <td>16,225</td>
+                            <td>1,678%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Sương / mù</th>
+                            <td>22,228%</td>
+                            <td>19,651</td>
+                            <td>1,704%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Mưa</th>
+                            <td>29,352%</td>
+                            <td>25,820</td>
+                            <td>3,969%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Tuyết / băng</th>
+                            <td>41,338%</td>
+                            <td>45,452</td>
+                            <td>14,259%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Dông</th>
+                            <td>59,074%</td>
+                            <td>83,672</td>
+                            <td>25,569%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Trong nhóm Dông có 371 lượt hủy trên 1.451 chuyến theo lịch. Riêng 638 chuyến trễ từ 15 phút có mức trễ
+                trung bình 140,335 phút.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Ưu tiên phương án ứng phó gián đoạn và hỗ trợ đổi chuyến khi có dự
+                báo dông.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/hien_tuong.csv">03_thoi_tiet/hien_tuong.csv</a> · Dòng 2–6
+                        · hien_tuong, ty_le_cham_pct, phut_cham_tb, ty_le_huy_pct, phut_tb_khi_tre</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i3">
+            <h2>3. Tỷ lệ trễ và hủy tăng theo lượng giáng thủy</h2>
+            <div class="tab">
+                <table>
+                    <caption>Giáng thủy tích lũy trong một giờ</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Mức giáng thủy (inch)</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                            <th scope="col">Hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Khô</th>
+                            <td>20,205%</td>
+                            <td>1,555%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Vết</th>
+                            <td>28,733%</td>
+                            <td>4,449%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Trên 0 đến dưới 0,1</th>
+                            <td>29,865%</td>
+                            <td>5,439%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">0,1 đến dưới 0,3</th>
+                            <td>39,289%</td>
+                            <td>9,327%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Từ 0,3</th>
+                            <td>57,380%</td>
+                            <td>18,071%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Nhóm từ 0,3 inch (7,62 mm) có 736 chuyến theo lịch và tỷ lệ hủy cao gấp 11,62 lần nhóm khô.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Kiểm định các mức giáng thủy khi thiết kế cảnh báo theo cấp độ.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/luong_mua.csv">03_thoi_tiet/luong_mua.csv</a> · Dòng 2–6 ·
+                        muc_p01i, so_chuyen_lich, ty_le_cham_pct, ty_le_huy_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i4">
+            <h2>4. Nhiều điều kiện bất lợi cùng xuất hiện đi kèm mức gián đoạn cao hơn</h2>
+            <div class="tab">
+                <table>
+                    <caption>Số ngưỡng thời tiết đạt đồng thời</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Số yếu tố</th>
+                            <th scope="col">Chuyến theo lịch</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                            <th scope="col">Hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">0</th>
+                            <td>325.172</td>
+                            <td>20,695%</td>
+                            <td>1,850%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">1</th>
+                            <td>33.210</td>
+                            <td>27,936%</td>
+                            <td>3,604%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">2</th>
+                            <td>2.354</td>
+                            <td>41,511%</td>
+                            <td>8,921%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">3</th>
+                            <td>180</td>
+                            <td>52,703%</td>
+                            <td>17,778%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Khi tách theo tổ hợp, mưa + gió có tỷ lệ trễ cao nhất (55,263%). Nhóm đủ ba yếu tố có tỷ lệ hủy cao nhất
+                và chỉ gồm 180 chuyến theo lịch.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Kết hợp lượng giáng thủy, gió và tầm nhìn khi đánh giá rủi ro.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/so_yeu_to.csv">03_thoi_tiet/so_yeu_to.csv</a> · Dòng 2–5 ·
+                        so_yeu_to, so_chuyen_lich, ty_le_cham_pct, ty_le_huy_pct</li>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/to_hop.csv">03_thoi_tiet/to_hop.csv</a> · Nhóm Mưa + gió
+                        và Cả ba · to_hop, ty_le_cham_pct, ty_le_huy_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i5">
+            <h2>5. Các chuyến buổi tối ghi nhận tỷ lệ trễ cao hơn</h2>
+            <div class="tab">
+                <table>
+                    <caption>So sánh theo giờ khởi hành dự kiến tại JFK</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Nhóm</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">05h đến trước 09h</th>
+                            <td>11,043%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">18h đến trước 21h</th>
+                            <td>32,269%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">20h, thời tiết tham chiếu</th>
+                            <td>32,353%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">20h, thời tiết bất lợi</th>
+                            <td>50,692%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Khung 18h–21h ghi nhận tỷ lệ trễ gấp 2,92 lần khung 05h–09h. Vào giờ 20h, bảng ghi chênh lệch hai nhóm
+                thời tiết là 18,338 điểm phần trăm, tính từ số liệu chưa làm tròn.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Cân nhắc chuyến sáng khi lịch trình ít linh hoạt và dành thêm thời
+                gian dự phòng cho chuyến tối.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/02_thoi_gian/khung_gio.csv">02_thoi_gian/khung_gio.csv</a> · Dòng 2 và
+                        6 · khung_gio, ty_le_cham_pct</li>
+                    <li><a href="../ket_qua/bang/04_so_sanh/chenh_lech_gio.csv">04_so_sanh/chenh_lech_gio.csv</a> · Dòng
+                        17 · local_hour, tre_tham_chieu_pct, tre_bat_loi_pct, chenh_diem_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i6">
+            <h2>6. Mùa hè có tỷ lệ trễ và hủy cao nhất</h2>
+            <div class="tab">
+                <table>
+                    <caption>So sánh bốn mùa</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Mùa</th>
+                            <th scope="col">Trễ ≥15 phút</th>
+                            <th scope="col">Hủy</th>
+                            <th scope="col">Số chuyến hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Đông</th>
+                            <td>21,532%</td>
+                            <td>1,618%</td>
+                            <td>1.390</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Xuân</th>
+                            <td>20,995%</td>
+                            <td>1,054%</td>
+                            <td>980</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Hạ</th>
+                            <td>27,175%</td>
+                            <td>4,296%</td>
+                            <td>3.984</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Thu</th>
+                            <td>16,276%</td>
+                            <td>1,239%</td>
+                            <td>1.110</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Mùa hè chiếm 53,38% số chuyến hủy của cả ba năm (3.984 trên 7.464). Bảng này tổng hợp theo mùa, chưa xác
+                định nguyên nhân của chênh lệch.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Dùng số liệu theo mùa để lập kế hoạch nhân lực và phương án dự
+                phòng.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/02_thoi_gian/mua.csv">02_thoi_gian/mua.csv</a> · Dòng 2–5 · mua_nam,
+                        so_huy, ty_le_cham_pct, ty_le_huy_pct</li>
+                    <li><a href="../ket_qua/bang/../tom_tat.json">tom_tat.json</a> · ket_qua.so_chuyen_huy</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i7">
+            <h2>7. Độ trễ có dấu hiệu lan truyền giữa các lượt khởi hành của cùng máy bay</h2>
+            <div class="tab">
+                <table>
+                    <caption>So sánh trạng thái lần khởi hành trước tại JFK</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Khung giờ</th>
+                            <th scope="col">Lượt trước trễ dưới 15 phút</th>
+                            <th scope="col">Lượt trước trễ từ 15 phút</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">12h–15h</th>
+                            <td>22,130%</td>
+                            <td>67,572%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">15h–18h</th>
+                            <td>22,935%</td>
+                            <td>64,191%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">18h–21h</th>
+                            <td>25,735%</td>
+                            <td>63,187%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">21h–24h</th>
+                            <td>23,420%</td>
+                            <td>59,797%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Trong khung 15h–18h, chênh lệch là 41,256 điểm phần trăm. Bảng theo dõi các lượt khởi hành đã quan sát
+                của cùng máy bay tại JFK trong ngày, với các chặng trung gian ngoài phạm vi dữ liệu.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Theo dõi trạng thái máy bay để cảnh báo sớm và xem xét điều chỉnh
+                lịch quay đầu.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/09_van_hanh/chuyen_truoc.csv">09_van_hanh/chuyen_truoc.csv</a> · Dòng
+                        4–7 và 10–13 · chuyen_truoc, khung_gio, ty_le_cham_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <article id="i8">
+            <h2>8. Thời tiết chiếm 3,43% số phút trễ đến được BTS phân loại</h2>
+            <div class="tab">
+                <table>
+                    <caption>Phân bổ phút trễ đến trên bản ghi đủ năm nhóm nguyên nhân</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Nhóm nguyên nhân</th>
+                            <th scope="col">Tỷ trọng phút trễ đến</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Hãng bay</th>
+                            <td>39,780%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Máy bay đến muộn</th>
+                            <td>30,488%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Hệ thống hàng không</th>
+                            <td>26,103%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Thời tiết</th>
+                            <td>3,426%</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">An ninh</th>
+                            <td>0,203%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>BTS ghi 209.217 phút ở mục Thời tiết. Tỷ trọng này dùng phút trễ khi đến, còn tỷ lệ 28,891% trong nhóm
+                bất lợi dùng số chuyến trễ khi khởi hành. Dữ liệu hiện có chưa định lượng ảnh hưởng gián tiếp của thời
+                tiết.</p>
+            <p><strong>Ý nghĩa thực tiễn</strong><br>Kết hợp dự báo thời tiết với theo dõi máy bay đến muộn và tình
+                trạng điều phối.</p>
+            <footer><strong>Bảng nguồn</strong>
+                <ul>
+                    <li><a href="../ket_qua/bang/08_nguyen_nhan_bts/co_cau.csv">08_nguyen_nhan_bts/co_cau.csv</a> · Dòng
+                        2–6 · nguyen_nhan, phut, ty_trong_phut_pct</li>
+                    <li><a href="../ket_qua/bang/03_thoi_tiet/bat_loi.csv">03_thoi_tiet/bat_loi.csv</a> · Dòng 2 ·
+                        ty_le_cham_pct</li>
+                </ul>
+            </footer>
+        </article>
+        <p>Dòng 1 trong mỗi CSV là tiêu đề.</p>
+    </main>
+</body>
+
+</html>

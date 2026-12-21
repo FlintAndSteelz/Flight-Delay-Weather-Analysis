@@ -23,9 +23,15 @@ class BoLamSach:
 
     def _ma(self, bang, ten, dem):
         goc = bang[ten].astype("string")
-        sach = goc.str.strip().str.upper()
+        # Tối ưu: chuẩn hóa trên tập giá trị duy nhất rồi map lại
+        duy_nhat = goc.dropna().unique()
+        bang_anh_xa = {
+            v: v.strip().upper() for v in duy_nhat
+        }
         if ten in ("Origin", "Dest", "station"):
-            sach = sach.replace(self.ch["ma_san_bay"])
+            ma_sb = self.ch["ma_san_bay"]
+            bang_anh_xa = {k: ma_sb.get(v, v) for k, v in bang_anh_xa.items()}
+        sach = goc.map(bang_anh_xa).astype("string")
         dem["danh_muc_chuan_hoa"] += int((goc != sach).sum())
         bang[ten] = sach
 
@@ -35,12 +41,18 @@ class BoLamSach:
         bang[ten] = sach
 
     def _chuan_hoa(self, bang, qt, dem):
+        tap_thieu = set(qt["thieu"])
         for ten in bang:
             goc = bang[ten]
             if not pd.api.types.is_numeric_dtype(goc):
-                thieu = goc.astype("string").str.strip().str.upper().isin(qt["thieu"])
-                dem["gia_tri_thieu"] += int(thieu.sum())
-                bang[ten] = goc.mask(thieu)
+                duy_nhat = goc.dropna().unique()
+                la_thieu = {
+                    v for v in duy_nhat if str(v).strip().upper() in tap_thieu
+                }
+                if la_thieu:
+                    thieu = goc.isin(la_thieu)
+                    dem["gia_tri_thieu"] += int(thieu.sum())
+                    bang[ten] = goc.mask(thieu)
             if ten in qt["ma"]:
                 self._ma(bang, ten, dem)
             if ten == "wxcodes":
@@ -136,7 +148,6 @@ class BoLamSach:
         _kiem_tra_cot(df, qt["bat_buoc"], ten)
         cot = qt["ma"] + qt["so"] + qt["khac"]
         bang = df.reindex(columns=cot).copy().reset_index(drop=True)
-        trung = bang.duplicated() if not iem else None
         dem = dict.fromkeys(
             ["gia_tri_thieu", "ban_ghi_trung", "kieu_sai", "danh_muc_chuan_hoa"], 0
         )
@@ -170,9 +181,12 @@ class BoLamSach:
             trung = hop_le.duplicated(khoa)
             pham_vi = hop_le.station.eq(self.ch.san_bay)
         else:
-            trung = trung.loc[hop_le.index]
             nam = hop_le.FlightDate.dt.year.between(*self.ch["pham_vi"]["nam"])
             pham_vi = hop_le.Origin.eq(self.ch.san_bay) & nam
+            # Chỉ dò trùng sau khi đã lọc phạm vi để tiết kiệm thời gian & RAM
+            trung = pd.Series(False, index=hop_le.index)
+            trong_pham_vi = hop_le.loc[pham_vi]
+            trung.loc[trong_pham_vi.index] = trong_pham_vi.duplicated(cot)
         dem["ban_ghi_trung"] = int(trung.sum())
         sach = hop_le.loc[~trung & pham_vi].sort_index().reset_index(drop=True)
         if sach.empty:
