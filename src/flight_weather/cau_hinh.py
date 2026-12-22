@@ -93,6 +93,14 @@ class CauHinh:
             or self["bieu_do"]["dpi"] < 150
         ):
             raise CauHinhError("seed hoặc bieu_do.dpi")
+        if self["bieu_do"].get("kieu_xuat", "ghep") not in ("ghep", "don", "tat-ca"):
+            raise CauHinhError("bieu_do.kieu_xuat")
+        mau = self["bieu_do"].get("mau")
+        if mau is not None:
+            from matplotlib.colors import is_color_like
+
+            if len(mau) < 5 or not all(is_color_like(v) for v in mau):
+                raise CauHinhError("bieu_do.mau cần ít nhất 5 màu hợp lệ")
         nhom = self["thong_tin_nhom"]
         if set(nhom) != {"nhom", "thanh_vien", "cau_hoi"} or not all(nhom.values()):
             raise CauHinhError("thong_tin_nhom")

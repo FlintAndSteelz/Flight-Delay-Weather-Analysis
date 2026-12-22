@@ -316,6 +316,17 @@ class PhanTichJFK:
                 ),
             },
         )
+        # Theo yêu cầu hình 2: phân bố hiện tượng theo tháng, giữ cả phần thiếu.
+        thang = d[["Month", "hien_tuong"]].copy()
+        thang["hien_tuong"] = thang.hien_tuong.fillna("Chưa ghép IEM")
+        t = thang.groupby(["Month", "hien_tuong"], observed=True).size()
+        t = t.rename("so_chuyen_lich").reset_index()
+        t["tong_chuyen_thang"] = t.groupby("Month").so_chuyen_lich.transform("sum")
+        t["ty_trong_chuyen_pct"] = 100 * t.so_chuyen_lich / t.tong_chuyen_thang
+        self._them(
+            "03_thoi_tiet/hien_tuong_theo_thang", t,
+            "Hiện tượng chính của chuyến theo tháng; mẫu số là toàn bộ lịch bay trong tháng",
+        )
         w = d.loc[d.khop]
         self._nhom(
             "03_thoi_tiet",

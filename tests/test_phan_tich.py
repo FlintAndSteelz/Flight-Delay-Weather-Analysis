@@ -88,3 +88,18 @@ def test_tra_loi_cau_hoi_doi_nguong_yaml(bang_ghep, tmp_path):
 def test_tra_loi_cau_hoi_toan_huy(bang_ghep):
     with pytest.raises(DuLieuError, match="DepDelayMinutes"):
         tra_loi_cau_hoi(bang_ghep.assign(Cancelled=1))
+
+
+def test_hien_tuong_theo_thang_bao_toan_mau_so(bang_ghep):
+    bang_ghep.loc[bang_ghep.index[0], "weather_time_utc"] = pd.NaT
+    pt = PhanTichJFK(bang_ghep, CauHinh())
+    t = pt.tao_bang()["03_thoi_tiet/hien_tuong_theo_thang"]
+    assert t.so_chuyen_lich.sum() == len(bang_ghep)
+    assert t.loc[t.hien_tuong.eq("Chưa ghép IEM"), "so_chuyen_lich"].sum() == 1
+    assert (t.groupby("Month").ty_trong_chuyen_pct.sum() - 100).abs().max() < 1e-9
+
+
+def test_hien_tuong_theo_thang_khong_tu_tao_thang(bang_ghep):
+    pt = PhanTichJFK(bang_ghep, CauHinh())
+    t = pt.tao_bang()["03_thoi_tiet/hien_tuong_theo_thang"]
+    assert set(t.Month) == set(pd.to_datetime(bang_ghep.FlightDate).dt.month)

@@ -6,7 +6,7 @@ thong_tin_nhom:
     Tại JFK giai đoạn 2023–2025, tỷ lệ trễ khởi hành, số phút trễ trung bình
     và tỷ lệ hủy khác nhau thế nào giữa các điều kiện thời tiết?
 duong_dan:
-  bts: data/raw/bts
+  bts: data/raw/bts/JFK_Origin_All_36_Months.zip
   iem: data/raw/weather/iem_jfk_2022_2025.csv
   tam_bts: data/interim/bts.csv
   tam_iem: data/interim/iem.csv
@@ -86,5 +86,7 @@ phan_tich:
     SecurityDelay: An ninh
     LateAircraftDelay: Máy bay đến muộn
 bieu_do:
+  kieu_xuat: ghep  # ghep: 10 hình tổng hợp; don: hình lẻ; tat-ca: cả hai
+  mau: ["#2563EB", "#F43F5E", "#8B5CF6", "#F59E0B", "#10B981", "#06B6D4"]
   dpi: 180
   kich_thuoc: [10, 5.5]

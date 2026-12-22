@@ -82,3 +82,11 @@ Mở `ket_qua/bang/MUC_LUC.csv` để tra đường dẫn tương đối, nội 
 3. **Vận hành.** Phút giảm bằng DepDelay trừ ArrDelay trên chuyến trễ đi có số liệu đến. Giá trị âm nghĩa là trễ tăng. Chuỗi máy bay chỉ quan sát những lần cùng máy bay rời JFK trong ngày theo thứ tự lịch. Các chặng ngoài JFK không có trong dữ liệu.
 4. **Ngày và sự kiện.** Cực trị thời tiết chỉ tính từ quan trắc ghép được với chuyến. Tỷ lệ bất lợi tính trên số chuyến có đủ ba chỉ báo. Chọn các ngày đủ mẫu có tỷ lệ này cao, cửa sổ ±2 ngày không chồng nhau. Mốc giờ cần ít nhất 10 chuyến đủ số đo và ít nhất 50% gặp bất lợi. Số mốc quan sát có thể thay đổi theo độ lệch giờ.
 5. **Giới hạn.** Các hệ số tương quan theo ngày nằm trong khoảng −1 đến 1. Bảng mô tả không xác định tác động nhân quả. Một bản tin có thể đại diện nhiều chuyến nên tỷ lệ theo chuyến khác tỷ lệ theo số bản tin.
+
+## Bảng hiện tượng chính theo tháng và biểu đồ theo giờ
+
+`03_thoi_tiet/hien_tuong_theo_thang.csv`: một dòng cho mỗi cặp `Month`, `hien_tuong` có dữ liệu. `so_chuyen_lich` là số chuyến gặp hiện tượng chính được gán từ IEM/METAR; `tong_chuyen_thang` là toàn bộ lịch bay trong tháng (gộp các năm), bao gồm chuyến không ghép được thời tiết; `ty_trong_chuyen_pct = 100 * so_chuyen_lich / tong_chuyen_thang`. `Chưa ghép IEM` là chưa có bản tin khớp, không phải thời tiết tốt. Các nhóm chính loại trừ nhau theo thứ tự ưu tiên trong YAML. Bảng mô tả thời tiết mà chuyến bay gặp, không đếm số ngày hay quan trắc thời tiết độc lập.
+
+Trong ma trận ở hình 2, không hiển thị hàng không ghi nhận hiện tượng/thiếu thông tin để dễ so các hiện tượng cụ thể; mẫu số vẫn là toàn bộ lịch bay trong tháng. Nếu tháng có lịch bay mà một hiện tượng không xuất hiện thì hiển thị 0; nếu tháng không có lịch bay thì để trống.
+
+Ở hình 4, `local_hour = h` thể hiện giờ dự kiến địa phương trong khoảng `[h:00, (h+1):00)`, riêng 23h kết thúc ở 00:00 hôm sau. Mẫu số tỷ lệ trễ vẫn là các chuyến không hủy có độ trễ. Nền xám nghĩa là không có mẫu số hợp lệ; không đồng nghĩa 0% trễ.
