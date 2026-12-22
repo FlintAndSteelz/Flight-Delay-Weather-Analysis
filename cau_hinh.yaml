@@ -6,7 +6,7 @@ thong_tin_nhom:
     Tại JFK giai đoạn 2023–2025, tỷ lệ trễ khởi hành, số phút trễ trung bình
     và tỷ lệ hủy khác nhau thế nào giữa các điều kiện thời tiết?
 duong_dan:
-  bts: data/raw/bts/JFK_Origin_All_36_Months.zip
+  bts: data/raw/bts
   iem: data/raw/weather/iem_jfk_2022_2025.csv
   tam_bts: data/interim/bts.csv
   tam_iem: data/interim/iem.csv

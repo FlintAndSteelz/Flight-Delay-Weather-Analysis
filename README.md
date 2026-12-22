@@ -10,10 +10,10 @@ Tại JFK giai đoạn 2023–2025, tỷ lệ trễ khởi hành, số phút tr�
 
 | Nguồn | Phạm vi của bản dữ liệu nhóm cung cấp | Vị trí trong dự án |
 |---|---|---|
-| [BTS On-Time Performance](https://www.transtats.bts.gov/PREZIP/) | ZIP tổng hợp JFK hoặc các ZIP tháng BTS. Bộ nạp chỉ đọc cột trong YAML và lọc sớm Origin = JFK ở từng ZIP; số tháng thực tế được kiểm tra trong notebook. | `data/raw/bts/JFK_Origin_All_36_Months.zip` |
+| [BTS On-Time Performance](https://www.transtats.bts.gov/PREZIP/) | 36 ZIP tháng Reporting Carrier, từ 01/2023 đến 12/2025, gồm tất cả sân bay trong dữ liệu BTS. | `data/raw/bts/` |
 | [Iowa Environmental Mesonet, ASOS](https://mesonet.agron.iastate.edu/request/download.phtml) | 39.924 quan trắc, 30 cột, trạm JFK, từ 2022 đến 2025, giờ UTC | `data/raw/weather/iem_jfk_2022_2025.csv` |
 
-Cấu hình mặc định chọn đích danh ZIP tổng hợp JFK 36 tháng do nhóm cung cấp để đọc nhanh hơn và không đọc lặp các ZIP tháng. Bộ ZIP tháng hiện có 35 tệp, thiếu 10/2024. Nếu muốn dùng ZIP tháng, đổi `duong_dan.bts` thành một thư mục riêng chỉ chứa bộ tháng đầy đủ. Notebook hiển thị bảng tháng thực tế. Tên CSV trong ZIP ghi 48 tháng, nhưng cột `FlightDate` chỉ có 36 tháng. Không mở rồi lưu lại CSV bằng Excel. Nếu cần tải lại, lấy bảng Reporting Carrier của BTS theo tháng, lọc sân bay đi JFK và chọn trạm JFK, giờ UTC, đơn vị gốc cùng bản tin METAR trên IEM. Khi cấu hình đầu vào là thư mục, không trộn ZIP tổng hợp và ZIP tháng vì sẽ đọc trùng. Cấu hình mặc định là đường dẫn tệp cụ thể nên bỏ qua các ZIP tháng còn lưu trong cùng thư mục.
+Cấu hình mặc định trỏ `duong_dan.bts` tới thư mục chứa 36 ZIP gốc. Ở bước `nap`, bộ nạp đọc các cột được chọn trong YAML từ từng ZIP, lọc các chuyến có `Origin = JFK` rồi ghi bảng trung gian `data/interim/bts.csv`. Thư mục `data/raw/bts/` chỉ chứa ZIP tháng để mỗi chuyến được đọc một lần. Nếu cần tải lại, lấy ZIP Reporting Carrier của BTS theo từng tháng và chọn trạm JFK, giờ UTC, đơn vị gốc cùng bản tin METAR trên IEM.
 
 Hai nguồn được ghi công ở trên. Khi chuẩn bị hồ sơ nộp, nhóm cần đối chiếu điều kiện sử dụng và ngày tải gốc với nơi cung cấp. Các bản ZIP mã nguồn chưa lưu đủ thông tin này.
 
@@ -104,4 +104,4 @@ Tỷ lệ trễ cao hơn **8,196 điểm phần trăm** ở nhóm bất lợi. K
 
 ## Moi truong
 
-Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu. Lần kiểm tra `tat-ca` với ZIP tổng hợp hoàn tất trong 126,76 giây, tạo 84 bảng CSV và 31 PNG ở chế độ hình lẻ trước đây; cấu hình hiện tại xuất 8 PNG tổng hợp; thời gian thực tế phụ thuộc máy.
+Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu. Lần chạy `tat-ca` với 36 ZIP gốc mất khoảng 7 phút 16 giây trên máy kiểm thử và xuất 85 bảng CSV cùng 10 PNG tổng hợp.

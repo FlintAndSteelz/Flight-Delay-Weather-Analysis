@@ -4,8 +4,8 @@
 
 - Giữ nguyên hai file `src/flight_weather/nap.py`, `lam_sach.py` mới của nhóm. `chay.py` và notebook gọi trực tiếp các lớp trong hai file này.
 - Giữ nguyên `phan_tich.py`, câu hỏi, ngưỡng phân nhóm và các bảng phân tích; không tạo thêm phân tích mới.
-- Đổi `duong_dan.bts` trong YAML sang tệp cụ thể `data/raw/bts/JFK_Origin_All_36_Months.zip`. Đây là bản sao nguyên byte của ZIP do nhóm cung cấp bên ngoài thư mục dự án, đã kiểm tra SHA-256. Không sửa hay xóa các ZIP tháng có sẵn.
-- Lý do: bộ ZIP tháng hiện có 35 tệp, thiếu 10/2024 và chứa cả các sân bay khác. ZIP tổng hợp có 361.156 chuyến JFK, đọc nhanh hơn và tránh đọc thiếu kỳ hoặc trùng với các ZIP tháng. Không đổi YAML về cả thư mục khi vẫn để lẫn hai dạng nguồn.
+- Cấu hình hiện tại đặt `duong_dan.bts` là `data/raw/bts`, nơi chứa đủ 36 ZIP tháng gốc từ 01/2023 đến 12/2025. Bước `nap` lọc `Origin = JFK` khi đọc từng ZIP.
+- Lần chạy trước dùng `JFK_Origin_All_36_Months.zip` do nhóm cung cấp vì lúc đó bộ ZIP tháng thiếu 10/2024. Các số đo ghi rõ nguồn ZIP tổng hợp bên dưới thuộc lần chạy đó.
 
 ## Notebook
 
