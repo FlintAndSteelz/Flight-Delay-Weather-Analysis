@@ -1,12 +1,12 @@
 # Trễ khởi hành và thời tiết tại sân bay JFK
 
-## Cau hoi phan tich
+## Câu hỏi phân tích
 
-Tại JFK giai đoạn 2023–2025, tỷ lệ trễ khởi hành, số phút trễ trung bình và tỷ lệ hủy khác nhau thế nào giữa các điều kiện thời tiết?
+Tỷ lệ chuyến bay khởi hành trễ từ 15 phút trở lên tại sân bay JFK thay đổi như thế nào theo điều kiện thời tiết, thời gian khởi hành dự kiến, hãng hàng không và thời gian trong giai đoạn 2023–2025?
 
-Đơn vị phân tích là một chuyến theo lịch khởi hành tại JFK. BTS cho biết chuyến có trễ hoặc bị hủy. IEM cho biết điều kiện thời tiết tại sân bay trước giờ khởi hành dự kiến. Cần cả hai bảng để so sánh theo thời tiết.
+Đơn vị phân tích là một chuyến theo lịch khởi hành tại JFK. BTS cho biết chuyến có trễ hoặc bị hủy. IEM cho biết điều kiện thời tiết tại sân bay trước giờ khởi hành dự kiến. Cả Project sẽ cần dùng cả hai bảng để so sánh theo thời tiết.
 
-## Nguon du lieu
+## Nguồn dữ liệu
 
 | Nguồn | Phạm vi của bản dữ liệu nhóm cung cấp | Vị trí trong dự án |
 |---|---|---|
@@ -17,7 +17,7 @@ Cấu hình mặc định trỏ `duong_dan.bts` tới thư mục chứa 36 ZIP g
 
 Hai nguồn được ghi công ở trên. Khi chuẩn bị hồ sơ nộp, nhóm cần đối chiếu điều kiện sử dụng và ngày tải gốc với nơi cung cấp. Các bản ZIP mã nguồn chưa lưu đủ thông tin này.
 
-## Cach chay
+## Cách chạy dự án
 
 Trong thư mục gốc, dùng PowerShell với Python 3.13. Bản giao tại máy đã có thư mục ZIP BTS và tệp IEM thô. Nếu tải mã từ GitHub, lấy bộ ZIP BTS và CSV IEM trong bản giao của nhóm và đặt đúng các vị trí trên. Thư mục `data/external/` dành cho bảng tra ngoài, hiện để trống.
 
@@ -41,7 +41,7 @@ Bước sau đọc dữ liệu của bước trước. Khi chạy riêng, bướ
 
 Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Các notebook kiểm tra ưu tiên đọc CSV trung gian để chạy nhanh. Sau khi đổi dữ liệu hoặc YAML, chạy lại `tat-ca` trước khi mở notebook. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
 
-## Cau truc thu muc
+## Cáu trúc của thư mục dự án
 
 - `chay.py` điều phối lệnh. `cau_hinh.yaml` quy định đầu vào, nơi lưu, khóa, mốc phân nhóm và seed.
 - `src/flight_weather/` chứa bảy tệp Python, xuất sáu hàm qua `__init__.py`.
@@ -57,7 +57,7 @@ Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời ti�
 
 Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống kê mức trễ từ KhanhDuy, phép ghép theo thời điểm, phân tích theo nhóm và cấu trúc kiểm thử từ Quy-Doan, mẫu kiểm thử, khôi phục METAR và so sánh hãng cùng lịch từ TRIBACCO29_11. Mã đã được chỉnh sửa và bổ sung với hỗ trợ của Codex.
 
-## Danh sach lop
+## Danh sách lớp
 
 | Lớp | Tệp | Trách nhiệm |
 |---|---|---|
@@ -77,7 +77,7 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | BoBieuDo | bieu_do.py | Nhận đối tượng PhanTichJFK và vẽ từ chính bảng đã tính. |
 | QuyTrinh | chay.py | Điều phối, ghi dữ liệu trung gian và xuất kết quả. |
 
-## Quyet dinh lam sach du lieu
+## Làm sạch như thế nào ?
 
 | Khuyết tật hoặc tình huống | Xử lý trên bản dữ liệu kèm theo | Lý do |
 |---|---|---|
@@ -85,11 +85,11 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | Trùng khóa | Bỏ 2 bản tin IEM trùng trạm và thời điểm, ưu tiên bản tin đầy đủ hơn. BTS chỉ loại bản ghi giống nhau trên các cột nạp. | Tránh nhân số chuyến hoặc loại nhầm hai chuyến khác số hiệu. |
 | Mã hỏng, số và giờ sai | Có 4.546 mã lỗi `#NAME?`. Đọc phần trước RMK trong METAR để xác định hiện tượng. Kiểm tra giờ HHMM và miền giá trị trước khi ghép. | Tránh suy diễn thời tiết tốt từ một mã bị hỏng. |
 | Mã danh mục không thống nhất | Chuẩn hóa 507 ô bằng cách cắt khoảng trắng, viết hoa và ánh xạ theo YAML. | Giữ cùng một mã cho cùng trạm hoặc nhóm. |
-| Khác múi giờ | Đổi giờ dự kiến từ America/New_York sang UTC, xử lý giờ mùa hè và 2400. | Lệch giờ có thể gắn sai bản tin. |
+| Khác múi giờ | Đổi giờ dự kiến từ America/New_York sang UTC bằng cách tách giờ và phút ra rồi chuyền về UTC bằng thư viện, xử lý giờ mùa hè và 2400. | Lệch giờ có thể gắn sai bản tin. |
 | Quan trắc không khớp | Ghép trái theo Origin = station, lấy giờ IEM mới nhất không sau lịch bay và cách tối đa 60 phút. Giữ 70 chuyến không khớp. | Bảo toàn lịch bay và tránh dùng thông tin tương lai. |
 | Chuyến hủy hoặc thiếu độ trễ | Tách mẫu tính tỷ lệ hủy và mẫu tính trễ. | Chuyến hủy không được tính là chuyến đúng giờ. |
 
-## Ket qua chinh
+## Kết quả chính
 
 Có **76.022 trong 353.692 chuyến** có số liệu khởi hành trễ từ 15 phút, tương đương **21,494%**. Số phút trễ trung bình là **17,518**. Trong 361.156 chuyến theo lịch có **7.464 chuyến hủy** (2,067%).
 
@@ -102,6 +102,6 @@ Trong 360.916 chuyến có đủ ba chỉ báo, nhóm bất lợi đạt ít nh�
 
 Tỷ lệ trễ cao hơn **8,196 điểm phần trăm** ở nhóm bất lợi. Khi so với các chuyến tham chiếu cùng năm-tháng và giờ, chênh lệch là **8,461 điểm phần trăm**. Kết quả mô tả mối liên hệ. Sự khác biệt về hãng, điểm đến, lịch bay hoặc tình trạng chuyến trước cũng có thể góp phần vào chênh lệch.
 
-## Moi truong
+## Môi trường
 
 Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu. Lần chạy `tat-ca` với 36 ZIP gốc mất khoảng 7 phút 16 giây trên máy kiểm thử và xuất 85 bảng CSV cùng 10 PNG tổng hợp.

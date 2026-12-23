@@ -21,7 +21,6 @@ def _khoang(so, moc):
 
 class BoTongHop:
     """Tính cùng một bộ chỉ số cho mọi nhóm chuyến.
-
     Tham so:
         cau_hinh: ngưỡng trễ và cỡ mẫu.
     Tra ve:
@@ -37,11 +36,13 @@ class BoTongHop:
         if df.empty:
             raise DuLieuError("Không có chuyến bay")
         _kiem_tra_cot(df, ["Cancelled", "DepDelayMinutes"])
+
         d = df.copy(deep=False)
+
         if "FlightDate" in d:
-            ngay = pd.to_datetime(d.FlightDate, errors="coerce")
-            d["Year"], d["Month"] = ngay.dt.year, ngay.dt.month
-        phut = pd.to_numeric(d.DepDelayMinutes, errors="coerce").where(d.Cancelled.eq(0))
+            ngay = pd.to_datetime(d.FlightDate, errors="coerce") #chuyển ngày thành datetime trong python
+            d["Year"], d["Month"] = ngay.dt.year, ngay.dt.month #tách tháng và năm 
+        phut = pd.to_numeric(d.DepDelayMinutes, errors="coerce").where(d.Cancelled.eq(0)) #chuyển phút thành số
         d["phut"] = phut
         d["tre"] = phut.ge(self.a["tre_phut"]).astype("Float64").where(phut.notna())
         d["tre_dai"] = phut.ge(self.a["tre_dai_phut"]).where(phut.notna()).astype(float)
@@ -70,6 +71,7 @@ class BoTongHop:
         for c in ("so_huy", "so_chuyen_cham", "so_tre_dai"):
             t[c] = t[c].astype(int)
         n = t.co_du_lieu_tre.replace(0, np.nan)
+
         t["ty_le_cham_pct"] = 100 * t.so_chuyen_cham.astype(float) / n
         t["ty_le_tre_dai_pct"] = 100 * t.so_tre_dai / n
         t["ty_le_huy_pct"] = 100 * t.so_huy / t.so_chuyen_lich
@@ -93,7 +95,6 @@ class BoTongHop:
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     """Tổng hợp số liệu theo các cột được chỉ định.
-
     Tham so:
         df: bảng dữ liệu đã làm sạch.
         theo: danh sách tên cột dùng để nhóm.
@@ -149,6 +150,7 @@ class PhanTichJFK:
         ngay = pd.to_datetime(d.FlightDate, errors="coerce")
         if ngay.isna().any():
             raise DuLieuError("FlightDate thiếu hoặc không hợp lệ")
+        
         d["FlightDate"] = ngay
         d["nam_thang"] = ngay.dt.strftime("%Y-%m")
         d["thu"] = ngay.dt.day_of_week + 1
@@ -283,6 +285,7 @@ class PhanTichJFK:
         )
         t["chua_ghep"] = t.so_chuyen - t.da_ghep
         t["ty_le_ghep_pct"] = 100 * t.da_ghep / t.so_chuyen
+
         self._them("01_tong_quan/chat_luong_ghep", t, "Độ phủ IEM và số chuyến đủ ba số đo")
         moc = sorted(set([self.a["tre_phut"], self.a["tre_dai_phut"], *self.a["moc_tre"]]))
         phut = d.phut.dropna()

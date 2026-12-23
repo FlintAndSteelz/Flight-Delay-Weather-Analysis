@@ -3,8 +3,8 @@ thong_tin_nhom:
   nhom: "26"
   thanh_vien: ["25280004", "25280048", "25280122"]
   cau_hoi: >-
-    Tại JFK giai đoạn 2023–2025, tỷ lệ trễ khởi hành, số phút trễ trung bình
-    và tỷ lệ hủy khác nhau thế nào giữa các điều kiện thời tiết?
+    Tỷ lệ chuyến bay khởi hành trễ từ 15 phút trở lên tại sân bay JFK thay đổi như thế nào theo điều kiện thời tiết, 
+    thời gian khởi hành dự kiến, hãng hàng không và thời gian trong giai đoạn 2023–2025?
 duong_dan:
   bts: data/raw/bts
   iem: data/raw/weather/iem_jfk_2022_2025.csv

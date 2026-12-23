@@ -1,4 +1,4 @@
-"""Giao diện công khai theo mục 5.2 của đề bài."""
+
 
 from .bieu_do import ve_bieu_do
 from .lam_sach import lam_sach, thong_ke_lam_sach

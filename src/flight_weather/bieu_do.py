@@ -15,7 +15,6 @@ from .phan_tich import PhanTichJFK
 
 class BoBieuDo:
     """Vẽ các kết quả có dữ liệu từ một đối tượng phân tích.
-
     Tham so:
         phan_tich: bộ phân tích dùng chung với bước lập bảng.
     Tra ve:

@@ -35,12 +35,12 @@ Mỗi dòng của `data/processed/chuyen_bay_thoi_tiet.csv` là một chuyến t
 | station | IEM | Mã trạm đã chuẩn hóa, trống nếu ghép thất bại. |
 | weather_time_utc | IEM | Thời điểm quan trắc từ valid, UTC. |
 | weather_age_min | Tạo | Chênh lệch lịch bay và quan trắc, từ 0 đến 60 phút theo mặc định. |
-| tmpf | IEM | Nhiệt độ không khí, °F, có thể âm. |
-| relh | IEM | Độ ẩm tương đối, 0–100%. |
-| sknt | IEM | Tốc độ gió, knot, không âm. |
+| tmpf | IEM | Nhiệt độ không khí, °F, có thể âm. (Temperature in Farenheit) |
+| relh | IEM | Độ ẩm tương đối, 0–100%. (Relative Humidity)|
+| sknt | IEM | Tốc độ gió, knot, không âm. ( Speed in Knots, knot ≈ 0,514 m/s ≈ 1,852 km/h ≈ 1,15 mph) |
 | gust | IEM | Tốc độ gió giật, knot, không âm. Trống nếu không có số đo. |
 | vsby | IEM | Tầm nhìn ngang, dặm, không âm. |
-| p01i | IEM | Lượng giáng thủy trong một giờ, inch, không âm. Trống nếu vết hoặc thiếu. |
+| p01i | IEM | Lượng giáng thủy trong một giờ, inch, không âm. Trống nếu vết hoặc thiếu.(1-hour precipitation in inches) |
 | mua_vet | Tạo | True khi IEM ghi T, False ở các bản tin khác. Kiểm tra cả p01i để nhận biết thiếu. |
 | tran_may_ft | Tạo | Độ cao thấp nhất của tầng BKN, OVC hoặc VV, feet trên sân bay, không âm. |
 | khong_tran | Tạo | True khi có thông tin mây nhưng không ghi nhận tầng tạo trần. Trần thiếu số đo vẫn là chưa rõ. |

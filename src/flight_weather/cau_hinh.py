@@ -1,4 +1,3 @@
-"""Đọc YAML an toàn, kiểm tra giá trị và giới hạn vị trí đầu ra."""
 
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -12,11 +11,11 @@ class CauHinh:
     """Thống nhất tham số giữa các giai đoạn.
 
     Tham so:
-        tep: tệp YAML, mặc định ở gốc kho.
+        tep: tệp YAML, đặt ở PROJECT_ROOT.
     Tra ve:
         Đối tượng truy cập từng mục theo tên.
     Ngoai le:
-        CauHinhError: thiếu tệp, khóa hoặc giá trị sai miền.
+        CauHinhError: thiếu tệp, khóa hoặc giá trị sai miền, hoặc sai giá trị cần tính .
     """
 
     def __init__(self, tep: str | Path = "cau_hinh.yaml") -> None:
@@ -45,12 +44,11 @@ class CauHinh:
 
     @property
     def san_bay(self) -> str:
-        """Lấy mã sân bay dùng chung cho hai nguồn.
-
+        """Lấy mã sân bay dùng để lọc sân bay JFK.
         Tham so:
             Không có.
         Tra ve:
-            Mã đã chuẩn hóa.
+            Mã đã chuẩn hóa (Uppercase).
         Ngoai le:
             CauHinhError: thiếu mã khi đọc YAML.
         """
@@ -59,7 +57,6 @@ class CauHinh:
 
     def duong_dan(self, ten: str) -> Path:
         """Tra cứu đường dẫn theo gốc kho, độc lập thư mục làm việc.
-
         Tham so:
             ten: khóa trong duong_dan.
         Tra ve:
@@ -67,6 +64,7 @@ class CauHinh:
         Ngoai le:
             CauHinhError: đường dẫn nằm ngoài kho.
         """
+        
         p = Path(self["duong_dan"][ten])
         if (
             p.is_absolute()
