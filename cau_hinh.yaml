@@ -87,6 +87,6 @@ phan_tich:
     LateAircraftDelay: Máy bay đến muộn
 bieu_do:
   kieu_xuat: ghep  # ghep: 10 hình tổng hợp; don: hình lẻ; tat-ca: cả hai
-  mau: ["#2563EB", "#F43F5E", "#8B5CF6", "#F59E0B", "#10B981", "#06B6D4"]
+  mau: ["#276D73", "#AE5339", "#756388", "#92702E", "#58764F", "#496489"]
   dpi: 180
   kich_thuoc: [10, 5.5]

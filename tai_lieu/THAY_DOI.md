@@ -80,3 +80,13 @@
 - Cập nhật YAML, README và hai notebook có hình để hiển thị hình 9–10 và giải thích cách đọc.
 - Kiểm chứng: 35/35 kiểm thử qua. Có thêm mẫu tổng hợp hai hãng, hai nhóm thời tiết cùng lịch và một ngày mốc đủ mẫu để xác nhận cả hình 9–10 được sinh ra. Các chỉ số chính giữ nguyên: trễ 21,494%, hủy 2,067%.
 - Đã kiểm tra trực quan hai hình và chạy lại thành công notebook khảo sát cùng notebook biểu đồ; ảnh 9–10 đã được nhúng và có phần giải thích cách đọc.
+
+
+## Hợp nhất notebook theo hai vai trò EDA
+
+- Hợp nhất 12 notebook trước đây thành đúng 2 file trong `notebooks/`, thay thế các file kiểm tra riêng lẻ.
+- `1.0-khao-sat-ban-dau.ipynb`: EDA trước tiền xử lý — phạm vi nguồn, dtype, missing, trùng, giá trị bất hợp lý, đối chiếu giờ METAR, phân bố và bộ nhớ. Không gọi quy trình làm sạch trong notebook này.
+- `2.0-eda-sau-lam-sach.ipynb`: tạo bảng sạch bằng mã nguồn hiện có, kiểm tra sau xử lý và phép ghép, phân tích trễ/hủy, đối chiếu cùng lịch và xem toàn bộ biểu đồ.
+- Mỗi file chạy độc lập từ thư mục gốc hoặc `notebooks/`; ưu tiên bảng trung gian chưa làm sạch. Đặt `SU_DUNG_BANG_TAM = False` để đọc lại nguồn khi dữ liệu hoặc cấu hình nạp thay đổi.
+- Giữ các kiểm tra hữu ích và bảng chỉ dẫn nội dung kế thừa; bỏ phần khởi tạo/nạp/làm sạch lặp lại giữa các notebook kiểm tra cũ. Cập nhật liên kết README.
+- Đã chạy cả hai file từ đầu bằng hai kernel mới, làm việc tại `notebooks/`: 8 và 18 ô code đều hoàn tất, không có output lỗi. File trước xử lý có 1 hình khảo sát; file sau làm sạch có đủ 10 hình tổng hợp theo cấu hình hiện tại. Hình được nhúng trong notebook, PNG thử chỉ lưu tạm.
