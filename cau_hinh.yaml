@@ -72,10 +72,7 @@ phan_tich:
     sknt: [5, 10, 15, 20, 25]
     gust: [20, 30, 40]
     tmpf: [20, 32, 50, 70, 85]
-    relh: [40, 60, 80, 90]
     tran_may_ft: [500, 1000, 3000]
-    Distance: [500, 1000, 2000, 3000]
-    tai_gio: [10, 20, 30, 40]
   dieu_kien_bay:
     tran_ft: [500, 1000, 3000]
     tam_nhin_dam: [1, 3, 5]
@@ -87,6 +84,6 @@ phan_tich:
     LateAircraftDelay: Máy bay đến muộn
 bieu_do:
   kieu_xuat: ghep  # ghep: 10 hình tổng hợp; don: hình lẻ; tat-ca: cả hai
-  mau: ["#2563EB", "#F43F5E", "#8B5CF6", "#F59E0B", "#10B981", "#06B6D4"]
+  mau: ["#276D73", "#AE5339", "#756388", "#92702E", "#58764F", "#496489"]
   dpi: 180
   kich_thuoc: [10, 5.5]

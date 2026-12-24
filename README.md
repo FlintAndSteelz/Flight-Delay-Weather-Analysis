@@ -39,7 +39,16 @@ python chay.py --giai-doan bieu-do
 
 Bước sau đọc dữ liệu của bước trước. Khi chạy riêng, bước vẽ tính lại bảng để đồng bộ với JSON. Sau khi thay cấu hình hoặc đầu vào, chạy lại `tat-ca`. Mỗi lần chạy ghi mới nhật ký. Chạy kiểm thử không yêu cầu dữ liệu thật hoặc mạng.
 
-Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Các notebook kiểm tra ưu tiên đọc CSV trung gian để chạy nhanh. Sau khi đổi dữ liệu hoặc YAML, chạy lại `tat-ca` trước khi mở notebook. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
+Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Hai notebook chạy độc lập, ưu tiên CSV trung gian chưa làm sạch để chạy nhanh. Khi thay nguồn hoặc cấu hình nạp, đặt `SU_DUNG_BANG_TAM = False` trong notebook để đọc lại `data/raw/`, hoặc cập nhật bảng trung gian bằng `python chay.py --giai-doan nap`. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
+
+## Bảng kết quả phân tích
+
+Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 10 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
+
+- Muốn đọc diễn biến theo tháng, mở `02_thoi_gian/nam_thang.csv` để thấy số chuyến, tỷ lệ trễ, hủy và độ phủ quan trắc trên cùng một dòng.
+- Muốn so ngưỡng thời tiết, mở `03_thoi_tiet/nguong_thoi_tiet.csv` và lọc một `yeu_to` trước khi so các mức. Bảng `03_thoi_tiet/hien_tuong.csv` cho biết thêm thời gian lăn bánh theo hiện tượng.
+- Muốn so hãng, mở `05_hang_bay/tong_hop.csv`. Cột `n_cung_lich` cho biết bao nhiêu chuyến có hãng khác để đối chiếu trong cùng năm-tháng và giờ.
+- Muốn tra ngày nhiều trễ hoặc diễn biến quanh ngày bất lợi, mở `10_ngay/tung_ngay.csv` và lọc theo `hang_ty_le_tre` hoặc `ngay_moc`.
 
 ## Cáu trúc của thư mục dự án
 
@@ -47,9 +56,9 @@ Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời ti�
 - `src/flight_weather/` chứa bảy tệp Python, xuất sáu hàm qua `__init__.py`.
 - `data/raw/` và `data/external/` dành cho đầu vào. `data/interim/` lưu bảng tạm và thống kê hai nguồn. `data/processed/chuyen_bay_thoi_tiet.csv` là bảng ghép.
 - `tests/` có bốn mô-đun kiểm thử. `tests/du_lieu_mau/` chứa mẫu độc lập. `pytest.ini` khai báo đường dẫn import và vùng tạm riêng.
-- [Notebook khảo sát](notebooks/1.0-khao-sat-ban-dau.ipynb) kiểm tra chất lượng dữ liệu và các mẫu số.
-- Các notebook `check_*.ipynb` và `tao_du_lieu_jfk.ipynb` được cập nhật từ notebook cũ: kiểm tra dtype, trùng lặp, missing, phạm vi JFK, thời tiết, tính hợp lệ, cột phân tích và bộ nhớ. [Phân tích](notebooks/check_phan_tich.ipynb) và [biểu đồ](notebooks/check_bieu_do.ipynb) dùng đúng các lớp trong mã nguồn.
-- Mặc định xuất tối đa 10 hình insight; hình 1 có 6 chỉ số nhanh và 6 ô tổng quan, các hình còn lại gộp 3–6 ô cùng chủ đề. Hình 2 có ma trận hiện tượng theo tháng (% lịch bay), hình 4 thể hiện tỷ lệ trễ theo từng giờ địa phương 00h–23h. Đổi `bieu_do.kieu_xuat` trong YAML: `ghep` (mặc định), `don` (31 hình lẻ), `tat-ca` (cả hai). Hai hình 9–10 đi sâu vào đối chiếu cùng lịch và diễn biến quanh mốc bất lợi, dùng các bảng phân tích đã có. `bieu_do.mau` quy định bảng màu rực rỡ, nhóm tham chiếu xanh dương và bất lợi hồng. Chỉ xuất hình có dữ liệu phù hợp. Cột gạch chéo chỉ nhóm có mẫu trễ nhỏ; ô trắng ở ma trận là thiếu dữ liệu hoặc không đủ mẫu. Hình mới chỉ trình bày lại bảng có sẵn trong `phan_tich.py`.
+- [EDA trước tiền xử lý](notebooks/1.0-khao-sat-ban-dau.ipynb): khảo sát nguồn, phạm vi, dtype, missing, trùng, giá trị bất hợp lý, phân bố và bộ nhớ trước làm sạch.
+- [EDA sau làm sạch](notebooks/2.0-eda-sau-lam-sach.ipynb): chuẩn bị bảng sạch bằng mã nguồn chung, kiểm tra kết quả xử lý và phép ghép, phân tích trễ/hủy, đối chiếu cùng lịch và xem toàn bộ biểu đồ. Hai notebook hợp nhất nội dung của 12 notebook trước đây.
+- Mặc định xuất tối đa 10 hình insight; hình 1 có 6 chỉ số nhanh và 6 ô tổng quan, các hình còn lại gộp 3–6 ô cùng chủ đề. Hình 2 có ma trận hiện tượng theo tháng (% lịch bay), hình 4 thể hiện tỷ lệ trễ theo từng giờ địa phương 00h–23h. Đổi `bieu_do.kieu_xuat` trong YAML: `ghep` (mặc định), `don` (31 hình lẻ), `tat-ca` (cả hai). Hai hình 9–10 đi sâu vào đối chiếu cùng lịch và diễn biến quanh mốc bất lợi, dùng các bảng phân tích đã có. `bieu_do.mau` quy định bảng màu, với xanh lam ngả lục cho nhóm tham chiếu và cam đất cho nhóm bất lợi. Chỉ xuất hình có dữ liệu phù hợp. Cột gạch chéo chỉ nhóm có mẫu trễ nhỏ; ô trắng ở ma trận là thiếu dữ liệu hoặc không đủ mẫu. Hình mới chỉ trình bày lại bảng có sẵn trong `phan_tich.py`.
 - [Ghi nhận thay đổi](tai_lieu/THAY_DOI.md) liệt kê thay đổi và các mục còn cần nhóm hoàn thiện trước khi nộp.
 - `ket_qua/` có `bang/`, `hinh/`, `nhat_ky.log`, `tom_tat.json`. Git bỏ qua dữ liệu, đầu ra, bộ nhớ đệm và môi trường ảo.
 - [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md) mô tả cột, đơn vị và cách đọc bảng. Báo cáo và slide của nhóm đặt trong `tai_lieu/` khi hoàn thành.
@@ -104,4 +113,4 @@ Tỷ lệ trễ cao hơn **8,196 điểm phần trăm** ở nhóm bất lợi. K
 
 ## Môi trường
 
-Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu. Lần chạy `tat-ca` với 36 ZIP gốc mất khoảng 7 phút 16 giây trên máy kiểm thử và xuất 85 bảng CSV cùng 10 PNG tổng hợp.
+Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu.

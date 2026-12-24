@@ -91,6 +91,19 @@ def test_nap_du_lieu_quy_trinh_doc_lap(tmp_path):
         p = subprocess.run([*cmd, buoc], capture_output=True, cwd=tmp_path, encoding="utf-8")
         assert p.returncode == 0, p.stderr
         assert p.stdout.splitlines() == [f"[xong] {buoc}"]
+        if buoc == "phan-tich":
+            import pandas as pd
+
+            thu_muc = tmp_path / ch["duong_dan"]["bang"]
+            muc_luc = thu_muc / "MUC_LUC.csv"
+            cu = thu_muc / "03_thoi_tiet" / "luong_mua.csv"
+            rieng = cu.with_name("ghi_chu_rieng.csv")
+            cu.touch()
+            rieng.touch()
+            ds = pd.read_csv(muc_luc)
+            ds.loc[len(ds)] = [cu.relative_to(thu_muc).as_posix(), "Bảng cũ", 0]
+            ds.to_csv(muc_luc, index=False, encoding="utf-8-sig")
+    assert not cu.exists() and rieng.exists()
     thong_tin = json.loads((tmp_path / ch["duong_dan"]["tom_tat"]).read_text(encoding="utf-8"))
     assert thong_tin["so_dong_tho"] == 5 and thong_tin["so_dong_sach"] == 4
     assert thong_tin["ket_qua"]["so_chuyen_cham"] == 1

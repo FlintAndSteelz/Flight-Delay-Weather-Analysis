@@ -1,10 +1,7 @@
 """Thống kê mô tả chuyến khởi hành và thời tiết. Không ghi tệp ở đây."""
 
-from itertools import combinations
-
 import numpy as np
 import pandas as pd
-from pandas.tseries.holiday import USFederalHolidayCalendar
 
 from .cau_hinh import CauHinh
 from .lop_co_so import DuLieuError, _kiem_tra_cot
@@ -163,19 +160,7 @@ class PhanTichJFK:
             right=False,
             labels=[f"{a:02d} – < {b:02d}" for a, b in zip(moc, moc[1:])],
         )
-        d["tai_gio"] = d.groupby(["FlightDate", "local_hour"]).Cancelled.transform("size")
-        le = USFederalHolidayCalendar().holidays(ngay.min(), ngay.max(), return_name=True)
-        d["dip_le"] = ngay.map(le).astype("string").fillna("Ngoài ngày nghỉ liên bang")
-        for c in (
-            "TaxiOut",
-            "Distance",
-            "ArrDelay",
-            "DepDelay",
-            "tran_may_ft",
-            "tmpf",
-            "gust",
-            "relh",
-        ):
+        for c in ("TaxiOut", "tran_may_ft", "tmpf", "gust"):
             if c not in d:
                 d[c] = np.nan
 
@@ -195,7 +180,8 @@ class PhanTichJFK:
             [d.p01i.eq(0), d.p01i.gt(0), vet], ["Khô", "Đo được", "Vết"], default="Thiếu số đo"
         )
         d["giang_thuy"] = d.giang_thuy.where(khop)
-        for c, moc in self.a["moc"].items():
+        for c in ("p01i", "vsby", "sknt", "gust", "tmpf", "tran_may_ft"):
+            moc = self.a["moc"][c]
             d["muc_" + c] = _khoang(d[c], moc)
         mua = d.muc_p01i.cat.rename_categories(
             {d.muc_p01i.cat.categories[0]: f"> 0 – < {self.a['moc']['p01i'][0]}"}
@@ -274,19 +260,13 @@ class PhanTichJFK:
 
     def _tong_quan(self):
         d = self.df
-        t = (
-            d.groupby("nam_thang")
-            .agg(
-                so_chuyen=("khop", "size"),
-                da_ghep=("khop", "sum"),
-                du_ba_so_do=("du_so_do", "sum"),
-            )
-            .reset_index()
-        )
-        t["chua_ghep"] = t.so_chuyen - t.da_ghep
-        t["ty_le_ghep_pct"] = 100 * t.da_ghep / t.so_chuyen
+        thang = self.bo._nhom(d, ["nam_thang"])
+        phu = d.groupby("nam_thang").agg(da_ghep=("khop", "sum"), du_ba_so_do=("du_so_do", "sum"))
+        thang = thang.join(phu, on="nam_thang", validate="one_to_one")
+        thang["chua_ghep"] = thang.so_chuyen_lich - thang.da_ghep
+        thang["ty_le_ghep_pct"] = 100 * thang.da_ghep / thang.so_chuyen_lich
+        self._them("02_thoi_gian/nam_thang", thang, "Trễ, hủy và độ phủ IEM từng năm-tháng")
 
-        self._them("01_tong_quan/chat_luong_ghep", t, "Độ phủ IEM và số chuyến đủ ba số đo")
         moc = sorted(set([self.a["tre_phut"], self.a["tre_dai_phut"], *self.a["moc_tre"]]))
         phut = d.phut.dropna()
         t = phut.groupby(_khoang(phut, moc), observed=True).agg(["size", "sum"])
@@ -303,20 +283,11 @@ class PhanTichJFK:
             d,
             {
                 "nam": ("Year", "So sánh các năm"),
-                "nam_thang": ("nam_thang", "Diễn biến từng tháng"),
-                "thang": ("Month", "Tháng trong năm"),
                 "thu": ("thu", "Thứ trong tuần, 1 là thứ Hai"),
                 "gio": ("local_hour", "Giờ dự kiến tại sân bay"),
                 "khung_gio": ("khung_gio", "Khung giờ địa phương"),
                 "mua": ("mua_nam", "Mùa trong năm"),
-                "mua_va_nam": ("mua_nam Year", "Mùa theo năm lịch"),
-                "gio_thu": ("thu local_hour", "Giờ và thứ"),
                 "gio_thang": ("Month local_hour", "Giờ và tháng"),
-                "dip_le": ("dip_le", "Ngày nghỉ liên bang theo lịch Hoa Kỳ"),
-                "mat_do": (
-                    "khung_gio muc_tai_gio",
-                    "Số chuyến theo lịch mỗi giờ trong từng khung giờ",
-                ),
             },
         )
         # Theo yêu cầu hình 2: phân bố hiện tượng theo tháng, giữ cả phần thiếu.
@@ -338,28 +309,37 @@ class PhanTichJFK:
                 "bat_loi": ("bat_loi", "Đối chiếu trễ và hủy theo ba ngưỡng thời tiết"),
                 "so_yeu_to": ("so_yeu_to", "Số ngưỡng bất lợi đồng thời"),
                 "to_hop": ("to_hop", "Tổ hợp mưa, gió và tầm nhìn bất lợi"),
-                "hien_tuong": ("hien_tuong", "Hiện tượng ưu tiên từ mã IEM và METAR"),
-                "giang_thuy": ("giang_thuy", "Khô, vết, đo được hoặc thiếu số đo"),
-                "luong_mua": ("muc_p01i", "Lượng giáng thủy trong giờ qua (inch)"),
-                "tam_nhin": ("muc_vsby", "Tầm nhìn (dặm)"),
-                "toc_do_gio": ("muc_sknt", "Tốc độ gió (kt)"),
-                "gio_giat": ("muc_gust", "Gió giật (kt)"),
-                "nhiet_do": ("muc_tmpf", "Nhiệt độ (°F)"),
-                "do_am": ("muc_relh", "Độ ẩm (%)"),
-                "tran_may": ("muc_tran_may_ft", "Trần mây (ft)"),
                 "dieu_kien_bay": ("dieu_kien_bay", "Nhóm tầm nhìn và trần mây"),
-                "gio_dieu_kien": ("local_hour dieu_kien_bay", "Điều kiện bay theo giờ"),
-                "nam_dieu_kien": ("Year dieu_kien_bay", "Điều kiện bay theo năm"),
-                "mua_luong_mua": ("mua_nam muc_p01i", "Lượng giáng thủy (inch) theo mùa"),
-                "gio_mua": ("local_hour giang_thuy", "Giờ dự kiến theo tình trạng giáng thủy"),
                 "thang_bat_loi": ("Month bat_loi", "So sánh hai nhóm trong từng tháng"),
                 "gio_bat_loi": ("local_hour bat_loi", "So sánh hai nhóm trong từng giờ"),
-                "thang_nam_bat_loi": (
-                    "nam_thang bat_loi",
-                    "Diễn biến theo tháng và mức bất lợi",
-                ),
             },
         )
+
+        if w.empty:
+            return
+        hien_tuong = self.bo._nhom(w, ["hien_tuong"])
+        lan = w.loc[w.khong_huy].groupby("hien_tuong").TaxiOut.agg(
+            so_chuyen_co_taxi="count", phut_lan_banh_tb="mean", trung_vi_lan_banh="median"
+        )
+        hien_tuong = hien_tuong.join(lan, on="hien_tuong", validate="one_to_one")
+        hien_tuong["so_chuyen_co_taxi"] = hien_tuong.so_chuyen_co_taxi.fillna(0).astype(int)
+        self._them("03_thoi_tiet/hien_tuong", hien_tuong, "Trễ, hủy và lăn bánh theo hiện tượng")
+
+        cac_muc = []
+        for cot, don_vi in [
+            ("p01i", "inch"), ("vsby", "dặm"), ("sknt", "kt"),
+            ("gust", "kt"), ("tmpf", "°F"), ("tran_may_ft", "ft"),
+        ]:
+            khoa = "muc_" + cot
+            du = w.dropna(subset=[khoa])
+            if not du.empty:
+                t = self.bo._nhom(du, [khoa]).rename(columns={khoa: "muc"})
+                t.insert(0, "yeu_to", cot)
+                t.insert(1, "don_vi", don_vi)
+                cac_muc.append(t)
+        if cac_muc:
+            self._them("03_thoi_tiet/nguong_thoi_tiet", pd.concat(cac_muc),
+                       "Trễ và hủy theo từng yếu tố, đơn vị và khoảng giá trị")
 
     def _doi_chieu(self):
         d = self.df
@@ -418,8 +398,6 @@ class PhanTichJFK:
         )
         for cot, ten in [
             ("Reporting_Airline", "hang"),
-            ("Dest", "diem_den"),
-            ("Month", "thang"),
             ("local_hour", "gio"),
         ]:
             da_biet = d.dropna(subset=["bat_loi", "tre"])
@@ -448,87 +426,36 @@ class PhanTichJFK:
     def _hang_va_tuyen(self):
         d = self.df
         h = "Reporting_Airline"
-        self._nhom(
-            "05_hang_bay",
-            d,
-            {
-                "tong_hop": (h, "Tỷ lệ trễ và hủy từng hãng"),
-                "theo_nam": (h + " Year", "Hãng và năm"),
-                "theo_mua": (h + " mua_nam", "Hãng và mùa"),
-                "theo_mua_do": (h + " giang_thuy", "Hãng và giáng thủy"),
-                "theo_dieu_kien": (h + " dieu_kien_bay", "Hãng theo điều kiện bay"),
-                "theo_bat_loi": (h + " bat_loi", "Hãng theo nhóm thời tiết"),
-                "theo_hien_tuong": (h + " hien_tuong", "Hãng theo hiện tượng chính"),
-            },
-        )
-        t = d.groupby(["Year", h]).size().reset_index(name="so_chuyen_lich")
-        t["thi_phan_pct"] = (
-            100 * t.so_chuyen_lich / t.groupby("Year").so_chuyen_lich.transform("sum")
-        )
-        self._them("05_hang_bay/thi_phan", t, "Tỷ trọng chuyến theo lịch trong từng năm")
+        hang = self.bo._nhom(d.dropna(subset=[h]), [h])
         khoa = ["nam_thang", "local_hour"]
         g = d.dropna(subset=["tre"]).groupby([*khoa, h]).tre.agg(["sum", "count"]).reset_index()
         tong = g.groupby(khoa)[["sum", "count"]].transform("sum")
         khac = tong - g[["sum", "count"]]
         g["tre_nen"] = g["count"] * khac["sum"] / khac["count"].replace(0, np.nan)
-        t = (
-            g.dropna(subset=["tre_nen"])
-            .groupby(h)
-            .agg(
-                so_chuyen=("count", "sum"),
-                so_tre=("sum", "sum"),
-                so_tre_theo_nen=("tre_nen", "sum"),
-            )
+        nen = g.dropna(subset=["tre_nen"]).groupby(h).agg(
+            n_cung_lich=("count", "sum"),
+            so_tre_cung_lich=("sum", "sum"),
+            so_tre_theo_nen=("tre_nen", "sum"),
         )
-        t["ty_le_cham_pct"] = 100 * t.so_tre / t.so_chuyen
-        t["nen_hang_khac_pct"] = 100 * t.so_tre_theo_nen / t.so_chuyen
-        t["chenh_diem_pct"] = t.ty_le_cham_pct - t.nen_hang_khac_pct
-        self._them(
-            "05_hang_bay/so_voi_hang_khac",
-            t.reset_index(),
-            "Đối chiếu với các hãng khác cùng năm-tháng và giờ, theo lịch của hãng xét",
-        )
-        self._nhom(
-            "06_diem_den",
-            d,
-            {
-                "tong_hop": ("Dest", "Tất cả điểm đến"),
-                "cu_ly": ("muc_Distance", "Khoảng cách (dặm)"),
-            },
-        )
-        top = d.Dest.value_counts().head(self.a["top_diem_den"]).index
-        self._nhom(
-            "06_diem_den",
-            d.loc[d.Dest.isin(top)],
-            {
-                "top_theo_mua": ("Dest mua_nam", "Tuyến nhiều chuyến theo mùa"),
-                "top_dieu_kien": (
-                    "Dest dieu_kien_bay",
-                    "Tuyến nhiều chuyến theo điều kiện bay",
-                ),
-                "top_bat_loi": ("Dest bat_loi", "Tuyến nhiều chuyến theo nhóm thời tiết"),
-            },
-        )
+        nen["tre_cung_lich_pct"] = 100 * nen.so_tre_cung_lich / nen.n_cung_lich
+        nen["nen_hang_khac_pct"] = 100 * nen.so_tre_theo_nen / nen.n_cung_lich
+        nen["chenh_cung_lich_diem_pct"] = nen.tre_cung_lich_pct - nen.nen_hang_khac_pct
+        self._them("05_hang_bay/tong_hop", hang.join(nen, on=h, validate="one_to_one"),
+                   "Trễ, hủy từng hãng và đối chiếu với hãng khác cùng năm-tháng, giờ")
+        self._nhom("06_diem_den", d, {"tong_hop": ("Dest", "Trễ và hủy từng điểm đến")})
 
     def _nguyen_nhan(self):
         d = self.df
         huy = d.loc[d.Cancelled.eq(1)].copy()
         if not huy.empty and "CancellationCode" in d:
-            huy["bat_loi"] = huy.bat_loi.astype("string").fillna("Thiếu số đo")
             huy["ly_do"] = (
                 huy.CancellationCode.map(self.ch["bts"]["ly_do_huy"])
                 .astype("string")
                 .fillna("Chưa rõ")
             )
-            for cot in ["Year", "Reporting_Airline", "bat_loi", "Month"]:
-                t = (
-                    huy.groupby([cot, "ly_do"], dropna=False)
-                    .size()
-                    .reset_index(name="so_chuyen_huy")
-                )
-                tong = t.groupby(cot, dropna=False).so_chuyen_huy.transform("sum")
-                t["ty_trong_pct"] = 100 * t.so_chuyen_huy / tong
-                self._them("07_huy/ly_do_theo_" + cot, t, "Cơ cấu lý do trong các chuyến hủy")
+            t = huy.groupby(["Year", "ly_do"]).size().reset_index(name="so_chuyen_huy")
+            t["ty_trong_pct"] = 100 * t.so_chuyen_huy / t.groupby("Year").so_chuyen_huy.transform("sum")
+            self._them("07_huy/ly_do_theo_Year", t, "Cơ cấu lý do trong các chuyến hủy theo năm")
         ma = self.a["nguyen_nhan"]
         cot = list(ma)
         if not set(cot).issubset(d):
@@ -548,79 +475,31 @@ class PhanTichJFK:
             t.sort_values("phut", ascending=False),
             "Phân bổ phút trễ khi đến theo BTS trên bản ghi đủ năm nguyên nhân",
         )
-        cap = [[ma[i], ma[j], int((co[i] & co[j]).sum())] for i, j in combinations(cot, 2)]
-        t = pd.DataFrame(cap, columns=["nguyen_nhan_1", "nguyen_nhan_2", "so_chuyen_cung_co"])
-        t["ty_le_trong_mau_pct"] = 100 * t.so_chuyen_cung_co / len(x)
-        self._them("08_nguyen_nhan_bts/cung_xuat_hien", t, "Hai nguyên nhân cùng có phút dương")
-        for ten, c in {
-            "nam": "Year",
-            "thang": "Month",
-            "gio": "local_hour",
-            "hang": "Reporting_Airline",
-            "dieu_kien": "dieu_kien_bay",
-            "bat_loi": "bat_loi",
-            "mua": "mua_nam",
-            "nam_thang": "nam_thang",
-            "hien_tuong": "hien_tuong",
-        }.items():
-            nhom = d.loc[hop_le].groupby(c, observed=True)
-            t = nhom[cot].sum()
-            tong = t.sum(axis=1)
-            for k in cot:
-                t[k + "_pct"] = 100 * t[k] / tong
-            t["tong_phut"] = tong
-            t["so_chuyen_phan_bo"] = nhom.size()
-            self._them(
-                "08_nguyen_nhan_bts/theo_" + ten,
-                t.reset_index(),
-                "Số phút và tỷ trọng theo nguyên nhân trễ khi đến",
-            )
+        nhom = d.loc[hop_le].groupby("Year", observed=True)
+        t = nhom[cot].sum()
+        tong = t.sum(axis=1)
+        for k in cot:
+            t[k + "_pct"] = 100 * t[k] / tong
+        t["tong_phut"] = tong
+        t["so_chuyen_phan_bo"] = nhom.size()
+        self._them(
+            "08_nguyen_nhan_bts/theo_nam",
+            t.reset_index(),
+            "Số phút và tỷ trọng theo nguyên nhân trễ khi đến",
+        )
 
     def _van_hanh(self):
         d = self.df
-        lan = d.loc[d.khong_huy & d.TaxiOut.notna()]
-        for c in (
-            "local_hour",
-            "Month",
-            "Reporting_Airline",
-            "dieu_kien_bay",
-            "hien_tuong",
-            "bat_loi",
-        ):
-            t = lan.groupby(c, observed=True).TaxiOut.agg(
-                so_chuyen="size", trung_binh_phut="mean", trung_vi_phut="median"
-            )
-            self._them(
-                "09_van_hanh/lan_banh_" + c,
-                t.reset_index(),
-                "Thời gian lăn bánh trước cất cánh",
-            )
-        bu = d.loc[d.tre.eq(1) & d.ArrDelay.notna() & d.DepDelay.notna()].copy()
-        if not bu.empty:
-            bu["phut_giam"] = bu.DepDelay - bu.ArrDelay
-            bu["den_duoi_nguong"] = bu.ArrDelay.lt(self.a["tre_phut"]) * 100
-            t = bu.groupby("Reporting_Airline").agg(
-                so_chuyen=("phut_giam", "size"),
-                phut_giam_tb=("phut_giam", "mean"),
-                den_duoi_nguong_pct=("den_duoi_nguong", "mean"),
-            )
-            self._them(
-                "09_van_hanh/bu_gio",
-                t.reset_index(),
-                "Chênh lệch trễ đi và đến trên chuyến trễ đi",
-            )
         if "Tail_Number" in d and "scheduled_departure_utc" in d:
             x = d.loc[d.khong_huy & d.Tail_Number.notna()].sort_values(
                 "scheduled_departure_utc"
             )
             g = x.groupby(["Tail_Number", "FlightDate"])
-            x["thu_tu"] = g.cumcount() + 1
             x["chuyen_truoc"] = g.tre.shift().map({1: "Trễ", 0: "Dưới ngưỡng"})
             self._nhom(
                 "09_van_hanh",
                 x,
                 {
-                    "thu_tu": ("thu_tu", "Thứ tự khởi hành cùng máy bay trong ngày"),
                     "chuyen_truoc": (
                         "chuyen_truoc khung_gio",
                         "Chuyến trước của cùng máy bay tại sân bay đi",
@@ -644,13 +523,9 @@ class PhanTichJFK:
         )
         t = ngay.merge(thoi_tiet, on="FlightDate", validate="one_to_one")
         t["bat_loi_pct"] = t.so_bat_loi * 100 / t.du_so_do.replace(0, np.nan)
-        self._them("10_ngay/tung_ngay", t, "Lịch bay và thời tiết quan sát ở các giờ có chuyến")
         du = t.loc[~t.mau_tre_nho]
-        self._them(
-            "10_ngay/nhieu_tre",
-            du.nlargest(self.a["top_ngay"], "ty_le_cham_pct"),
-            "Ngày có tỷ lệ trễ cao nhất trong các ngày đủ mẫu",
-        )
+        top = du.nlargest(self.a["top_ngay"], "ty_le_cham_pct")
+        t["hang_ty_le_tre"] = pd.Series(range(1, len(top) + 1), index=top.index, dtype="Int64")
         tong = t.tong_phut_tre.sum()
         ds = []
         for pct in self.a["ty_trong_ngay"]:
@@ -670,37 +545,21 @@ class PhanTichJFK:
             ),
             "Tỷ trọng tổng phút trễ ở nhóm ngày có nhiều phút trễ nhất",
         )
-        cot = ["bat_loi_pct", "gio_max_kt", "tam_nhin_min_dam", "mua_max_in"]
-        corr = t[cot + ["ty_le_cham_pct", "ty_le_huy_pct"]].corr()
-        self._them(
-            "10_ngay/tuong_quan",
-            corr.loc[cot, ["ty_le_cham_pct", "ty_le_huy_pct"]]
-            .rename_axis("chi_tieu")
-            .reset_index()
-            .dropna(how="all", subset=["ty_le_cham_pct", "ty_le_huy_pct"]),
-            "Tương quan Pearson theo ngày với tỷ lệ trễ và hủy",
-        )
         ban_kinh = self.a["cua_so_ngay"]
         moc = []
-        ds = []
+        t["ngay_moc"] = pd.NaT
         for ngay in (
             du.loc[du.so_bat_loi.gt(0)].sort_values("bat_loi_pct", ascending=False).FlightDate
         ):
             if any(abs((ngay - n).days) <= 2 * ban_kinh for n in moc):
                 continue
             moc.append(ngay)
-            x = t.loc[(t.FlightDate - ngay).dt.days.abs().le(ban_kinh)].copy()
-            x["ngay_moc"] = ngay
-            x["lech_ngay"] = (x.FlightDate - ngay).dt.days
-            ds.append(x)
-            if len(ds) >= self.a["so_su_kien"]:
+            trong_cua_so = (t.FlightDate - ngay).dt.days.abs().le(ban_kinh)
+            t.loc[trong_cua_so, "ngay_moc"] = ngay
+            if len(moc) >= self.a["so_su_kien"]:
                 break
-        if ds:
-            self._them(
-                "10_ngay/truoc_trong_sau",
-                pd.concat(ds),
-                "Quanh các ngày có tỷ lệ chuyến gặp bất lợi cao nhất, cửa sổ không chồng nhau",
-            )
+        t["lech_ngay"] = (t.FlightDate - t.ngay_moc).dt.days.astype("Int64")
+        self._them("10_ngay/tung_ngay", t, "Trễ, hủy, thời tiết, hạng trễ và cửa sổ sự kiện từng ngày")
         if "scheduled_departure_utc" in d:
             self._theo_gio()
 

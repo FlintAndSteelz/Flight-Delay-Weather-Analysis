@@ -103,3 +103,29 @@ def test_hien_tuong_theo_thang_khong_tu_tao_thang(bang_ghep):
     pt = PhanTichJFK(bang_ghep, CauHinh())
     t = pt.tao_bang()["03_thoi_tiet/hien_tuong_theo_thang"]
     assert set(t.Month) == set(pd.to_datetime(bang_ghep.FlightDate).dt.month)
+
+
+def test_bang_gop_giu_dung_mau_so(bang_ghep):
+    pt = PhanTichJFK(bang_ghep, CauHinh())
+    b = pt.tao_bang()
+    nguong = b["03_thoi_tiet/nguong_thoi_tiet"]
+    for yeu_to in nguong.yeu_to.unique():
+        cot = "muc_" + yeu_to
+        du = pt.df.loc[pt.df.khop & pt.df[cot].notna()]
+        truc_tiep = pt.bo.tong_hop(du, [cot])
+        muc = nguong.loc[nguong.yeu_to.eq(yeu_to)]
+        assert list(muc.muc) == list(truc_tiep[cot])
+        pd.testing.assert_frame_equal(muc[truc_tiep.columns[1:]].reset_index(drop=True),
+                                      truc_tiep.iloc[:, 1:])
+
+    thang = b["02_thoi_gian/nam_thang"]
+    assert (thang.da_ghep + thang.chua_ghep).equals(thang.so_chuyen_lich)
+    assert thang.du_ba_so_do.sum() == pt.df.du_so_do.sum()
+    assert b["03_thoi_tiet/hien_tuong"].so_chuyen_co_taxi.sum() == (
+        pt.df.khop & pt.df.khong_huy & pt.df.TaxiOut.notna()
+    ).sum()
+
+    cung_hang = PhanTichJFK(bang_ghep.assign(Reporting_Airline="A"), CauHinh())
+    hang = cung_hang.tao_bang()["05_hang_bay/tong_hop"].iloc[0]
+    assert hang.so_chuyen_lich == len(bang_ghep)
+    assert pd.isna(hang.chenh_cung_lich_diem_pct)

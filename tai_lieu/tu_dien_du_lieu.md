@@ -68,8 +68,8 @@ Mở `ket_qua/bang/MUC_LUC.csv` để tra đường dẫn tương đối, nội 
 | phut_tb_khi_tre, tong_phut_tre | Trung bình trong nhóm trễ từ ngưỡng đã chọn và tổng phút trễ của tất cả chuyến có số liệu. |
 | mau_tre_nho | True khi có dưới 100 chuyến đủ dữ liệu trễ. Hạn chế xếp hạng các nhóm này. |
 | Year, Month, nam_thang, thu | Năm, tháng 1–12, kỳ YYYY-MM và ngày trong tuần 1–7 từ thứ Hai. |
-| mua_nam, khung_gio, dip_le | Mùa theo tháng, khoảng giờ địa phương và ngày nghỉ theo lịch liên bang Hoa Kỳ của pandas. Đông gồm tháng 12, 1 và 2 trong năm lịch. |
-| muc_* | Khoảng gồm cận trái, loại cận phải. Đơn vị theo cột gốc. muc_tai_gio đếm chuyến theo lịch trong một giờ địa phương. |
+| mua_nam, khung_gio | Mùa theo tháng và khoảng giờ địa phương. Đông gồm tháng 12, 1 và 2 trong năm lịch. |
+| muc_* | Khoảng gồm cận trái, loại cận phải. Đơn vị theo cột gốc. |
 | giang_thuy | Khô, vết, có lượng đo được hoặc thiếu số đo trong bản tin. |
 | bat_loi, so_yeu_to, to_hop | Nhóm, số và tổ hợp điều kiện đạt ngưỡng. Ba tiêu chí là p01i ≥ 0,1 inch, sknt ≥ 20 knot và vsby < 3 dặm. Vết giáng thủy nằm dưới ngưỡng. Chỉ so sánh khi đủ thông tin của cả ba. |
 | dieu_kien_bay | Nhóm mô tả theo trần mây và tầm nhìn. Xét từ LIFR (dưới 500 ft hoặc 1 dặm), IFR (dưới 1.000 ft hoặc 3 dặm), MVFR (tối đa 3.000 ft hoặc 5 dặm), còn lại VFR. Cần biết cả hai điều kiện. |
@@ -79,9 +79,19 @@ Mở `ket_qua/bang/MUC_LUC.csv` để tra đường dẫn tương đối, nội 
 
 1. **So sánh cùng lịch.** Với từng chuyến thuộc nhóm xét, lấy tỷ lệ trễ của nhóm nền cùng năm-tháng và giờ địa phương. Chỉ giữ các ô có cả hai nhóm. Trung bình các tỷ lệ nền theo lịch của nhóm xét rồi lấy chênh lệch. Khi so hãng, loại chính hãng đang xét khỏi nhóm nền.
 2. **Cơ cấu nguyên nhân.** Lý do hủy tính trong số chuyến hủy. Phân bổ phút trễ đến chỉ dùng dòng không hủy, đủ năm cột nguyên nhân và có tổng dương. Nhiều nguyên nhân có thể cùng xuất hiện trên một chuyến. Không cộng số chuyến của các nguyên nhân để suy ra tổng số chuyến trễ.
-3. **Vận hành.** Phút giảm bằng DepDelay trừ ArrDelay trên chuyến trễ đi có số liệu đến. Giá trị âm nghĩa là trễ tăng. Chuỗi máy bay chỉ quan sát những lần cùng máy bay rời JFK trong ngày theo thứ tự lịch. Các chặng ngoài JFK không có trong dữ liệu.
+3. **Vận hành.** Bảng hiện tượng tính thời gian lăn bánh trên các chuyến không hủy có TaxiOut. Chuỗi máy bay chỉ quan sát những lần cùng máy bay rời JFK trong ngày theo thứ tự lịch. Các chặng ngoài JFK không có trong dữ liệu.
 4. **Ngày và sự kiện.** Cực trị thời tiết chỉ tính từ quan trắc ghép được với chuyến. Tỷ lệ bất lợi tính trên số chuyến có đủ ba chỉ báo. Chọn các ngày đủ mẫu có tỷ lệ này cao, cửa sổ ±2 ngày không chồng nhau. Mốc giờ cần ít nhất 10 chuyến đủ số đo và ít nhất 50% gặp bất lợi. Số mốc quan sát có thể thay đổi theo độ lệch giờ.
-5. **Giới hạn.** Các hệ số tương quan theo ngày nằm trong khoảng −1 đến 1. Bảng mô tả không xác định tác động nhân quả. Một bản tin có thể đại diện nhiều chuyến nên tỷ lệ theo chuyến khác tỷ lệ theo số bản tin.
+5. **Giới hạn.** Bảng mô tả không xác định tác động nhân quả. Một bản tin có thể đại diện nhiều chuyến nên tỷ lệ theo chuyến khác tỷ lệ theo số bản tin.
+
+### Tra các bảng đã gộp
+
+| Bảng CSV | Cách đọc |
+|---|---|
+| `02_thoi_gian/nam_thang` | Mỗi dòng là một năm-tháng. Xem độ phủ IEM qua `da_ghep`, `chua_ghep`, `du_ba_so_do` bên cạnh số chuyến và tỷ lệ trễ, hủy. |
+| `03_thoi_tiet/nguong_thoi_tiet` | Lọc `yeu_to` rồi đọc `muc` theo `don_vi`. Một chuyến có thể góp vào nhiều yếu tố. Chỉ cộng số chuyến trong cùng một yếu tố. |
+| `03_thoi_tiet/hien_tuong` | Mỗi dòng là một hiện tượng. `so_chuyen_co_taxi` là mẫu số của `phut_lan_banh_tb`. |
+| `05_hang_bay/tong_hop` | `ty_le_cham_pct` dùng toàn bộ chuyến có độ trễ của hãng. `tre_cung_lich_pct` và `nen_hang_khac_pct` dùng mẫu đối chiếu `n_cung_lich`. Hiệu của hai tỷ lệ này là `chenh_cung_lich_diem_pct`. |
+| `10_ngay/tung_ngay` | Mỗi ngày có một dòng. Lọc `hang_ty_le_tre` có giá trị rồi sắp tăng dần để xem các ngày trễ cao đủ mẫu. Lọc `ngay_moc` có giá trị để xem cửa sổ sự kiện theo `lech_ngay`. |
 
 ## Bảng hiện tượng chính theo tháng và biểu đồ theo giờ
 
