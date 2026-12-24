@@ -1,5 +1,11 @@
 # Ghi nhận cập nhật dự án
 
+## Gộp bảng phân tích phục vụ biểu đồ và báo cáo
+
+Trên bộ dữ liệu JFK 2023–2025, số CSV giảm từ 85 xuống 30, gồm 29 bảng và mục lục. Sáu yếu tố thời tiết dùng chung bảng ngưỡng. Các chỉ số độ phủ IEM, lăn bánh, đối chiếu hãng và sự kiện ngày lần lượt nằm trong bảng tháng, hiện tượng, hãng và ngày. Các bảng ngày lễ, mật độ lịch bay, độ ẩm và cơ cấu nguyên nhân theo nhiều chiều đã ngừng xuất. Bảng tổ hợp bất lợi và bảng chuyến trước vẫn cung cấp số liệu cho báo cáo insight.
+
+Xem [cách tra các bảng đã gộp](tu_dien_du_lieu.md#tra-các-bảng-đã-gộp) và [mục lục của lần chạy](../ket_qua/bang/MUC_LUC.csv).
+
 ## Mã chạy và nguồn dữ liệu
 
 - Giữ nguyên hai file `src/flight_weather/nap.py`, `lam_sach.py` mới của nhóm. `chay.py` và notebook gọi trực tiếp các lớp trong hai file này.

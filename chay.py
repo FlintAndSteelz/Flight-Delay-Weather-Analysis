@@ -6,6 +6,7 @@ import logging
 import platform
 import random
 import sys
+from pathlib import Path
 from time import perf_counter
 
 import numpy as np
@@ -118,13 +119,29 @@ class QuyTrinh:
             bang = self.pt.tao_bang()
         except DuLieuError as exc:
             raise DuLieuError(f"{tep}: {exc}") from exc
+        thu_muc = self.path("bang")
+        muc_luc = thu_muc / "MUC_LUC.csv"
+        tep_cu = set(pd.read_csv(muc_luc, encoding="utf-8-sig")["tep"]) if muc_luc.is_file() else set()
+        tep_moi = set(bang["MUC_LUC"]["tep"])
+        self.ds_bang = []
         for ten, t in bang.items():
-            path = self.path("bang") / (ten + ".csv")
+            if ten == "MUC_LUC":
+                continue
+            path = thu_muc / (ten + ".csv")
             xuat = t.copy()
             for cot in t.select_dtypes(include="floating"):
                 xuat[cot] = t[cot].round(3)
             _ghi_csv(path, xuat)
             self.ds_bang.append(path.relative_to(self.ch.goc).as_posix())
+        # Chỉ dọn CSV do lần chạy trước liệt kê trong thư mục kết quả.
+        for ten in tep_cu - tep_moi:
+            cu = Path(ten)
+            path = thu_muc / cu
+            if (len(cu.parts) == 2 and cu.suffix == ".csv" and not cu.anchor
+                    and path.resolve().is_relative_to(thu_muc.resolve())):
+                path.unlink(missing_ok=True)
+        _ghi_csv(muc_luc, bang["MUC_LUC"])
+        self.ds_bang.append(muc_luc.relative_to(self.ch.goc).as_posix())
         d = self.pt.df
         logging.info(
             "Phân tích vào=%d ra=%d dòng trong %d bảng, loại khỏi mẫu trễ=%d "

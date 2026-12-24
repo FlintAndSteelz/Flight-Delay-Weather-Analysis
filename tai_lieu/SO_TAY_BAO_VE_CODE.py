@@ -3,6 +3,7 @@
 
 Đây là tài liệu có thể chạy để tra cứu, không phải bản thay thế chay.py.
 Chỉ import thư viện chuẩn, không đọc dữ liệu bay và không chạy pipeline.
+Các ví dụ phân tích được chụp trước khi gộp bảng. Xem tai_lieu/tu_dien_du_lieu.md để tra tên bảng mới.
 Mỗi mục có code gốc chụp tại thời điểm tạo; --kiem-tra phát hiện source đổi.
 
 Chạy từ gốc dự án:

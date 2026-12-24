@@ -14,6 +14,15 @@ from .cau_hinh import CauHinh
 from .phan_tich import PhanTichJFK
 
 
+HINH_NGUONG = [
+    ("04_mua", "p01i", "Lượng giáng thủy trong giờ qua"),
+    ("05_tam_nhin", "vsby", "Tầm nhìn"),
+    ("06_gio", "sknt", "Tốc độ gió"),
+    ("19_gio_giat", "gust", "Gió giật"),
+    ("20_nhiet_do", "tmpf", "Nhiệt độ"),
+    ("21_tran_may", "tran_may_ft", "Trần mây"),
+]
+
 MAU_NEN = "#F5F3EE"
 MAU_CHU = "#253630"
 MAU_CHU_PHU = "#52635C"
@@ -270,6 +279,14 @@ class BoBieuDo:
                   frameon=False, fontsize=8)
         self._luu(fig, ten)
 
+    def _cot_nguong(self, ten, bang, yeu_to, nhan):
+        if bang is None:
+            return
+        t = bang.loc[bang.yeu_to.eq(yeu_to)]
+        if not t.empty:
+            self._cot(ten, t, "muc", "ty_le_cham_pct", "Tỷ lệ trễ theo " + nhan.lower(),
+                      f"{nhan} ({t.don_vi.iloc[0]})", "Tỷ lệ trễ (%)", self.nhan_tre)
+
     def _bo_sung(self, b):
         # Chỉ vẽ các bảng đã được PhanTichJFK tạo ra, không tính phân tích mới.
         for ten, tep, cot, tieu_de, truc in [
@@ -279,10 +296,6 @@ class BoBieuDo:
             ("17_theo_mua", "02_thoi_gian/mua", "mua_nam", "mùa", "Mùa"),
             ("18_dieu_kien_bay", "03_thoi_tiet/dieu_kien_bay", "dieu_kien_bay",
              "điều kiện bay", "VFR → LIFR: hạn chế tầm nhìn / trần mây tăng dần"),
-            ("19_gio_giat", "03_thoi_tiet/gio_giat", "muc_gust", "gió giật", "Knot"),
-            ("20_nhiet_do", "03_thoi_tiet/nhiet_do", "muc_tmpf", "nhiệt độ", "°F"),
-            ("21_tran_may", "03_thoi_tiet/tran_may", "muc_tran_may_ft",
-             "trần mây", "Độ cao trần mây (ft)"),
         ]:
             self._cot(ten, b.get(tep), cot, "ty_le_cham_pct",
                       "Tỷ lệ trễ theo " + tieu_de, truc, "Tỷ lệ trễ (%)", self.nhan_tre)
@@ -294,9 +307,9 @@ class BoBieuDo:
              "Tỷ lệ trễ tại các tuyến có nhiều lịch bay nhất", "Tỷ lệ trễ (%)"),
             ("24_hang_huy", "05_hang_bay/tong_hop", "Reporting_Airline", "ty_le_huy_pct",
              "Tỷ lệ hủy theo hãng báo cáo", "Tỷ lệ hủy (%)"),
-            ("25_lan_banh", "09_van_hanh/lan_banh_hien_tuong", "hien_tuong",
-             "trung_binh_phut", "Thời gian lăn bánh theo hiện tượng thời tiết", "Phút / chuyến"),
-            ("26_ngay_nhieu_tre", "10_ngay/nhieu_tre", "FlightDate", "ty_le_cham_pct",
+            ("25_lan_banh", "03_thoi_tiet/hien_tuong", "hien_tuong",
+             "phut_lan_banh_tb", "Thời gian lăn bánh theo hiện tượng thời tiết", "Phút / chuyến"),
+            ("26_ngay_nhieu_tre", "10_ngay/tung_ngay", "FlightDate", "ty_le_cham_pct",
              "Các ngày có tỷ lệ trễ cao nhất (đủ mẫu)", "Tỷ lệ trễ (%)"),
             ("27_phan_phoi_tre", "01_tong_quan/phan_phoi_muc_tre", "muc_phut",
              "ty_trong_chuyen_pct", "Phân bố chuyến theo số phút trễ", "Tỷ trọng chuyến (%)"),
@@ -308,8 +321,10 @@ class BoBieuDo:
             if t is not None:
                 if cot == "Dest":
                     t = t.nlargest(self.pt.a["top_diem_den"], "so_chuyen_lich")
+                elif chi_so == "phut_lan_banh_tb":
+                    t = t.drop(columns="mau_tre_nho")
                 elif cot == "FlightDate":
-                    t = t.head(10).copy()
+                    t = t.dropna(subset=["hang_ty_le_tre"]).nsmallest(10, "hang_ty_le_tre").copy()
                     t[cot] = pd.to_datetime(t[cot]).dt.strftime("%d/%m/%Y")
                 elif cot == "top_ngay_pct":
                     t = t.copy()
@@ -564,22 +579,22 @@ class BoBieuDo:
     def _hang_cung_lich(self, t):
         if t is None:
             return
-        t = t.dropna(subset=["chenh_diem_pct"]).sort_values("chenh_diem_pct")
+        t = t.dropna(subset=["chenh_cung_lich_diem_pct"]).sort_values("chenh_cung_lich_diem_pct")
         if t.empty:
             return
         fig, ax = self._khung("Hãng so với các hãng khác cùng lịch", "", "")
         fig.subplots_adjust(left=0.18, right=0.93, bottom=0.24)
         y = np.arange(len(t))
-        bars = ax.barh(y, t.chenh_diem_pct,
-                       color=[self.mau[4] if v < 0 else self.mau[1] for v in t.chenh_diem_pct])
-        ax.set_yticks(y, [f"{r.Reporting_Airline}\nn={self._so_dep(r.so_chuyen)}"
+        bars = ax.barh(y, t.chenh_cung_lich_diem_pct,
+                       color=[self.mau[4] if v < 0 else self.mau[1] for v in t.chenh_cung_lich_diem_pct])
+        ax.set_yticks(y, [f"{r.Reporting_Airline}\nn={self._so_dep(r.n_cung_lich)}"
                          for _, r in t.iterrows()])
         ax.tick_params(axis="y", labelsize=7)
         ax.invert_yaxis()
         ax.bar_label(bars, fmt="%+.1f", padding=4, fontsize=8)
         ax.axvline(0, color=MAU_CHU_PHU, linewidth=1)
-        ax.set_xlim(min(0, t.chenh_diem_pct.min())*1.3,
-                    max(1, t.chenh_diem_pct.max())*1.3)
+        ax.set_xlim(min(0, t.chenh_cung_lich_diem_pct.min())*1.3,
+                    max(1, t.chenh_cung_lich_diem_pct.max())*1.3)
         ax.grid(False)
         ax.grid(axis="x", color=MAU_LUOI)
         ax.set_xlabel("Chênh lệch (điểm phần trăm)\n"
@@ -678,7 +693,9 @@ class BoBieuDo:
     def _truoc_trong_sau(self, t, thoi_tiet=False):
         if t is None or t.empty:
             return
-        t = t.copy()
+        t = t.dropna(subset=["ngay_moc"]).copy()
+        if t.empty:
+            return
         t["ngay_moc"] = pd.to_datetime(t.ngay_moc)
         title = "Mức bất lợi quanh những ngày được chọn" if thoi_tiet else (
             "Tỷ lệ trễ trước, trong và sau từng ngày mốc")
@@ -749,18 +766,11 @@ class BoBieuDo:
                 (self._thoi_tiet_thang, (b.get(w + "hien_tuong_theo_thang"),)),
             ]),
         ]
-        cac_nguong = [
-            ("luong_mua", "muc_p01i", "Lượng giáng thủy", "Inch trong giờ qua"),
-            ("tam_nhin", "muc_vsby", "Tầm nhìn", "Dặm"),
-            ("toc_do_gio", "muc_sknt", "Tốc độ gió", "Knot"),
-            ("gio_giat", "muc_gust", "Gió giật", "Knot"),
-            ("nhiet_do", "muc_tmpf", "Nhiệt độ", "°F"),
-            ("tran_may", "muc_tran_may_ft", "Trần mây", "Feet"),
-        ]
+        nguong = b.get("03_thoi_tiet/nguong_thoi_tiet")
         nhom.append(("insight_03_nguong_thoi_tiet", "Các ngưỡng thời tiết và tỷ lệ trễ",
-                     "Cùng chỉ tiêu tỷ lệ trễ; mỗi ô giữ đơn vị của yếu tố thời tiết.",
-                     [cot(w + tep, khoa, "ty_le_cham_pct", ten, truc)
-                      for tep, khoa, ten, truc in cac_nguong]))
+                     "Tỷ lệ trễ theo từng yếu tố và đơn vị đo.", [
+            (self._cot_nguong, ("", nguong, yeu_to, nhan)) for _, yeu_to, nhan in HINH_NGUONG
+        ]))
         nhom.append(("insight_04_thoi_gian", "Trễ khởi hành qua các lớp thời gian",
                      "Đối chiếu theo tháng, từng giờ khởi hành, mùa và thứ trong tuần.", [
             duong(g + "nam_thang", "nam_thang", "Diễn biến trong kỳ nghiên cứu", "Năm–tháng"),
@@ -804,9 +814,9 @@ class BoBieuDo:
             (self._co_cau, ("", t, "Year", "nguyen_nhan", "ty_trong",
                            "Phút trễ khi đến qua các năm", "Trong tổng phút được phân bổ")),
         ]))
-        t = b.get("10_ngay/nhieu_tre")
+        t = b.get("10_ngay/tung_ngay")
         if t is not None:
-            t = t.head(10).copy()
+            t = t.dropna(subset=["hang_ty_le_tre"]).nsmallest(10, "hang_ty_le_tre").copy()
             t["FlightDate"] = pd.to_datetime(t.FlightDate).dt.strftime("%d/%m/%Y")
         tap_trung = b.get("10_ngay/tap_trung")
         if tap_trung is not None:
@@ -835,7 +845,7 @@ class BoBieuDo:
         nhom.append(("insight_09_doi_chieu_cung_lich", "Khác biệt còn lại khi đối chiếu cùng lịch",
                      ghi_chu_lich, [
             (self._doi_chieu_cung_lich, (cung_lich,)),
-            (self._hang_cung_lich, (b.get("05_hang_bay/so_voi_hang_khac"),)),
+            (self._hang_cung_lich, (b.get("05_hang_bay/tong_hop"),)),
             (self._thoi_tiet_tung_hang, (b.get("04_so_sanh/chenh_lech_hang"),)),
             (self._chenh_theo_gio, (b.get("04_so_sanh/chenh_lech_gio"),)),
         ]))
@@ -854,8 +864,8 @@ class BoBieuDo:
                      ghi_chu_moc, [
             (self._quanh_moc_gio, (quanh_gio,)),
             (self._quanh_moc_gio, (quanh_gio, True)),
-            (self._truoc_trong_sau, (b.get("10_ngay/truoc_trong_sau"),)),
-            (self._truoc_trong_sau, (b.get("10_ngay/truoc_trong_sau"), True)),
+            (self._truoc_trong_sau, (b.get("10_ngay/tung_ngay"),)),
+            (self._truoc_trong_sau, (b.get("10_ngay/tung_ngay"), True)),
         ]))
         for ten, tieu_de, ghi_chu, cac_o in nhom:
             hang = int(np.ceil(len(cac_o) / 2))
@@ -947,34 +957,11 @@ class BoBieuDo:
                 truc_y,
                 chu_giai,
             )
-        for ten, tep, cot, nhan, truc in [
-            (
-                "04_mua",
-                "luong_mua",
-                "muc_p01i",
-                "lượng giáng thủy",
-                "Giáng thủy trong giờ qua (inch)",
-            ),
-            ("05_tam_nhin", "tam_nhin", "muc_vsby", "tầm nhìn", "Tầm nhìn (dặm)"),
-            ("06_gio", "toc_do_gio", "muc_sknt", "tốc độ gió", "Tốc độ gió (knot)"),
-            (
-                "07_bat_loi",
-                "so_yeu_to",
-                "so_yeu_to",
-                "số yếu tố bất lợi",
-                "Số ngưỡng bất lợi đồng thời",
-            ),
-        ]:
-            self._cot(
-                ten,
-                b.get("03_thoi_tiet/" + tep),
-                cot,
-                "ty_le_cham_pct",
-                "Tỷ lệ trễ theo " + nhan,
-                truc,
-                "Tỷ lệ trễ (%)",
-                self.nhan_tre,
-            )
+        for ten, yeu_to, nhan in HINH_NGUONG:
+            self._cot_nguong(ten, b.get("03_thoi_tiet/nguong_thoi_tiet"), yeu_to, nhan)
+        self._cot("07_bat_loi", b.get("03_thoi_tiet/so_yeu_to"), "so_yeu_to", "ty_le_cham_pct",
+                  "Tỷ lệ trễ theo số yếu tố bất lợi", "Số ngưỡng bất lợi đồng thời",
+                  "Tỷ lệ trễ (%)", self.nhan_tre)
         self._duong(
             "08_dien_bien",
             b["02_thoi_gian/nam_thang"],

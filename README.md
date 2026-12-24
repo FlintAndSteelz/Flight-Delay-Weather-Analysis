@@ -41,6 +41,15 @@ Bước sau đọc dữ liệu của bước trước. Khi chạy riêng, bướ
 
 Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Hai notebook chạy độc lập, ưu tiên CSV trung gian chưa làm sạch để chạy nhanh. Khi thay nguồn hoặc cấu hình nạp, đặt `SU_DUNG_BANG_TAM = False` trong notebook để đọc lại `data/raw/`, hoặc cập nhật bảng trung gian bằng `python chay.py --giai-doan nap`. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
 
+## Bảng kết quả phân tích
+
+Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 10 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
+
+- Muốn đọc diễn biến theo tháng, mở `02_thoi_gian/nam_thang.csv` để thấy số chuyến, tỷ lệ trễ, hủy và độ phủ quan trắc trên cùng một dòng.
+- Muốn so ngưỡng thời tiết, mở `03_thoi_tiet/nguong_thoi_tiet.csv` và lọc một `yeu_to` trước khi so các mức. Bảng `03_thoi_tiet/hien_tuong.csv` cho biết thêm thời gian lăn bánh theo hiện tượng.
+- Muốn so hãng, mở `05_hang_bay/tong_hop.csv`. Cột `n_cung_lich` cho biết bao nhiêu chuyến có hãng khác để đối chiếu trong cùng năm-tháng và giờ.
+- Muốn tra ngày nhiều trễ hoặc diễn biến quanh ngày bất lợi, mở `10_ngay/tung_ngay.csv` và lọc theo `hang_ty_le_tre` hoặc `ngay_moc`.
+
 ## Cáu trúc của thư mục dự án
 
 - `chay.py` điều phối lệnh. `cau_hinh.yaml` quy định đầu vào, nơi lưu, khóa, mốc phân nhóm và seed.
@@ -104,4 +113,4 @@ Tỷ lệ trễ cao hơn **8,196 điểm phần trăm** ở nhóm bất lợi. K
 
 ## Môi trường
 
-Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu. Lần chạy `tat-ca` với 36 ZIP gốc mất khoảng 7 phút 16 giây trên máy kiểm thử và xuất 85 bảng CSV cùng 10 PNG tổng hợp.
+Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu.
