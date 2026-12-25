@@ -94,8 +94,7 @@ class BoBieuDo:
                 0.10, 0.105,
                 f"Trễ ≥ {self.pt.a['tre_phut']} phút / chuyến không hủy có độ trễ; "
                 "hủy / tổng lịch bay.\n"
-                f"Cột gạch chéo: mẫu trễ < {self.pt.a['mau_nho']} chuyến. "
-                "So sánh mô tả, không suy ra quan hệ nhân quả.",
+                f"Cột gạch chéo: mẫu trễ < {self.pt.a['mau_nho']} chuyến. ",
                 fontsize=8, color=MAU_CHU_PHU, linespacing=1.5,
             )
         ax.set_xlabel(x, labelpad=8)
@@ -657,7 +656,7 @@ class BoBieuDo:
         if t is not None:
             t = t.nlargest(self.pt.a["top_diem_den"], "so_chuyen_lich")
         nhom.append(("insight_06_hang_va_tuyen", "Hãng bay và các tuyến nhiều lịch bay",
-                     "Tỷ lệ trễ và hủy có mẫu số riêng; đối chiếu thêm lịch bay khi diễn giải.", [
+                     "Tỷ lệ trễ và hủy có mẫu số riêng.", [
             ngang(b.get("05_hang_bay/tong_hop"), "Reporting_Airline", "ty_le_cham_pct",
                   "Tỷ lệ trễ theo hãng", "Tỷ lệ trễ (%)"),
             ngang(b.get("05_hang_bay/tong_hop"), "Reporting_Airline", "ty_le_huy_pct",
@@ -687,14 +686,14 @@ class BoBieuDo:
         if tap_trung is not None:
             tap_trung = tap_trung.copy()
             tap_trung["top_ngay_pct"] = tap_trung.top_ngay_pct.map(lambda v: f"Top {v:g}% ngày")
-        nhom.append(("insight_08_muc_do_va_ngay", "Độ dài trễ và những ngày tập trung trễ",
-                     "Phân bố số chuyến khác với tỷ trọng tổng phút trễ; đọc cả hai.", [
+        nhom.append(("insight_08_muc_do_va_ngay", "Độ dài của khoảng thời gian trễ và những ngày tập trung trễ",
+        [
             ngang(b.get("01_tong_quan/phan_phoi_muc_tre"), "muc_phut", "ty_trong_chuyen_pct",
                   "Phân bố số chuyến theo số phút trễ", "Tỷ trọng chuyến (%)"),
             ngang(tap_trung, "top_ngay_pct", "ty_trong_phut_pct",
-                  "Tổng phút trễ tập trung ở nhóm ngày nào?", "Tỷ trọng phút (%)"),
+                  "Tổng phút trễ tập trung ở các nhóm ngày ", "Tỷ trọng phút (%)"),
             ngang(t, "FlightDate", "ty_le_cham_pct",
-                  "Các ngày có tỷ lệ trễ cao (đủ mẫu)", "Tỷ lệ trễ (%)"),
+                  "Các ngày có tỷ lệ trễ cao ", "Tỷ lệ trễ (%)"),
         ]))
         for trang in nhom:
             self._ve_cac_o(*trang)
