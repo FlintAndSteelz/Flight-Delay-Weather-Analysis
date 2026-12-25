@@ -86,17 +86,6 @@ class BoBieuDo:
             fig.subplots_adjust(left=0.10, right=0.96, top=0.79, bottom=0.28)
             fig.text(0.10, 0.93, fill(tieu_de, 68), fontsize=16,
                      weight="bold", color=MAU_CHU)
-            d = self.pt.df
-            pham_vi = (f"{self.pt.ch.san_bay} / {d.Year.min()}–{d.Year.max()}"
-                       "   •   BTS × IEM")
-            fig.text(0.10, 0.035, pham_vi, fontsize=9, color=MAU_CHU_PHU)
-            fig.text(
-                0.10, 0.105,
-                f"Trễ ≥ {self.pt.a['tre_phut']} phút / chuyến không hủy có độ trễ; "
-                "hủy / tổng lịch bay.\n"
-                f"Cột gạch chéo: mẫu trễ < {self.pt.a['mau_nho']} chuyến. ",
-                fontsize=8, color=MAU_CHU_PHU, linespacing=1.5,
-            )
         ax.set_xlabel(x, labelpad=8)
         ax.set_ylabel(y, labelpad=9)
         ax.spines[["top", "right", "left"]].set_visible(False)
@@ -345,10 +334,6 @@ class BoBieuDo:
     def _trang_bao_cao(self, tieu_de, mo_ta, ghi_chu, cao=8.5):
         fig = Figure(figsize=(16, cao), facecolor="#FBFAF7")
         fig.text(0.045, 0.95, tieu_de, fontsize=24, weight="bold", color=MAU_CHU)
-        fig.text(0.045, 0.90, mo_ta, fontsize=12, color=MAU_CHU_PHU)
-        nam = self.pt.df.Year
-        fig.text(0.045, 0.032, f"{self.pt.ch.san_bay}  |  {nam.min()}–{nam.max()}  |  BTS × IEM"
-                 f"     •     {ghi_chu}", fontsize=10, color=MAU_CHU_PHU)
         return fig
 
     @staticmethod
@@ -481,7 +466,7 @@ class BoBieuDo:
             mo_ta = (f"Trong số chuyến đã trễ, {ty_le['Dông']} trễ ít nhất {moc_dai} phút khi gặp dông. "
                      f"Ở nhóm gặp mưa, tỷ lệ này là {ty_le['Mưa']}.")
         fig = self._trang_bao_cao(
-            "Một hiện tượng, nhiều khía cạnh vận hành", mo_ta,
+            "Tác động vận hành và tính mùa vụ theo từng hiện tượng thời tiết", mo_ta,
             f"Trễ ≥ {self.pt.a['tre_phut']} phút và phút trung bình tính trên chuyến không hủy có độ trễ. "
             "Tỷ lệ hủy tính trên lịch bay của từng nhóm.", cao=10)
         grid = fig.add_gridspec(2, 2, left=0.065, right=0.965, top=0.81, bottom=0.15,
@@ -637,14 +622,12 @@ class BoBieuDo:
         self._tong_quan_bat_loi(b)
         self._hien_tuong_van_hanh(b)
         nguong = b.get("03_thoi_tiet/nguong_thoi_tiet")
-        self._ve_cac_o("insight_03_nguong_thoi_tiet", "Các ngưỡng thời tiết và tỷ lệ trễ",
-                     "Tỷ lệ trễ theo từng yếu tố và đơn vị đo.", [
+        self._ve_cac_o("insight_03_nguong_thoi_tiet", "Các ngưỡng thời tiết và tỷ lệ trễ", [
             (self._cot_nguong, ("", nguong, yeu_to, nhan)) for _, yeu_to, nhan in HINH_NGUONG
         ])
         self._thoi_gian(b)
         nhom = []
-        nhom.append(("insight_05_gio_khoi_hanh", "Giờ khởi hành trong bối cảnh thời tiết",
-                     "Ma trận chỉ vị trí tháng–giờ; đường biểu diễn giúp đối chiếu hai nhóm.", [
+        nhom.append(("insight_05_gio_khoi_hanh", "Giờ khởi hành trong bối cảnh thời tiết", [
             (self._ma_tran, (b[g + "gio_thang"],)),
             duong(g + "gio", "local_hour", "Tỷ lệ trễ chung theo giờ", "Giờ địa phương"),
             duong(w + "gio_bat_loi", "local_hour", "Hai nhóm thời tiết theo giờ",
@@ -655,8 +638,7 @@ class BoBieuDo:
         t = b.get("06_diem_den/tong_hop")
         if t is not None:
             t = t.nlargest(self.pt.a["top_diem_den"], "so_chuyen_lich")
-        nhom.append(("insight_06_hang_va_tuyen", "Hãng bay và các tuyến nhiều lịch bay",
-                     "Tỷ lệ trễ và hủy có mẫu số riêng.", [
+        nhom.append(("insight_06_hang_va_tuyen", "Hãng bay và các tuyến nhiều lịch bay", [
             ngang(b.get("05_hang_bay/tong_hop"), "Reporting_Airline", "ty_le_cham_pct",
                   "Tỷ lệ trễ theo hãng", "Tỷ lệ trễ (%)"),
             ngang(b.get("05_hang_bay/tong_hop"), "Reporting_Airline", "ty_le_huy_pct",
@@ -669,8 +651,7 @@ class BoBieuDo:
             t = t.melt(id_vars="Year", value_vars=[c + "_pct" for c in ma],
                        var_name="nguyen_nhan", value_name="ty_trong")
             t["nguyen_nhan"] = t.nguyen_nhan.str.removesuffix("_pct").map(ma)
-        nhom.append(("insight_07_nguyen_nhan", "Hai cách đọc nguyên nhân trong BTS",
-                     "Lý do hủy và phút trễ khi đến là hai loại kết quả khác nhau.", [
+        nhom.append(("insight_07_nguyen_nhan", "Cơ cấu nguyên nhân hủy chuyến và tổng phút trễ (BTS)", [
             ngang(b.get("08_nguyen_nhan_bts/co_cau"), "nguyen_nhan", "ty_trong_phut_pct",
                   "Cơ cấu tổng phút trễ khi đến", "Tỷ trọng phút (%)"),
             (self._co_cau, ("", b.get("07_huy/ly_do_theo_Year"), "Year", "ly_do",
@@ -701,7 +682,7 @@ class BoBieuDo:
         for ten_cu in ("insight_09_doi_chieu_cung_lich.png", "insight_10_quanh_dot_bat_loi.png"):
             (self.thu_muc / ten_cu).unlink(missing_ok=True)
 
-    def _ve_cac_o(self, ten, tieu_de, ghi_chu, cac_o):
+    def _ve_cac_o(self, ten, tieu_de, cac_o):
         hang = int(np.ceil(len(cac_o) / 2))
         fig = Figure(figsize=(16, 5.1 * hang + 1.7), facecolor=MAU_NEN)
         dau, than, cuoi = fig.subfigures(
@@ -710,7 +691,6 @@ class BoBieuDo:
         grid = than.add_gridspec(hang, 2, hspace=0.045, wspace=0.035)
         dau.text(0.035, 0.80, tieu_de, fontsize=23, weight="bold",
                  color=MAU_CHU, va="top")
-        dau.text(0.035, 0.35, ghi_chu, fontsize=11, color=MAU_CHU_PHU, va="top")
         co_du_lieu = False
         try:
             for i, (ham, args) in enumerate(cac_o):
@@ -725,11 +705,6 @@ class BoBieuDo:
                 co_du_lieu |= self._o_co_du_lieu
         finally:
             self._khung_ghep = None
-        d = self.pt.df
-        cuoi.text(0.035, 0.70,
-                 f"{self.pt.ch.san_bay} | {d.Year.min()}–{d.Year.max()} | BTS × IEM   •   "
-                 f"Trễ ≥ {self.pt.a['tre_phut']} phút / chuyến không hủy có độ trễ; "
-                 "hủy / toàn bộ lịch bay.", fontsize=10, color=MAU_CHU_PHU)
         if co_du_lieu:
             self._luu(fig, ten)
         else:
