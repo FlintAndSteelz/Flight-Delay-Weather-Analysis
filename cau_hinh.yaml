@@ -83,7 +83,7 @@ phan_tich:
     SecurityDelay: An ninh
     LateAircraftDelay: Máy bay đến muộn
 bieu_do:
-  kieu_xuat: ghep  # ghep: 10 hình tổng hợp; don: hình lẻ; tat-ca: cả hai
+  kieu_xuat: ghep  # ghep: 8 hình tổng hợp; don: hình lẻ; tat-ca: cả hai
   mau: ["#276D73", "#AE5339", "#756388", "#92702E", "#58764F", "#496489"]
   dpi: 180
   kich_thuoc: [10, 5.5]

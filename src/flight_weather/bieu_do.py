@@ -33,9 +33,6 @@ MAU_MAC_DINH = ("#276D73", "#AE5339", "#756388", "#92702E", "#58764F", "#496489"
 THANG_MAU_TRE = LinearSegmentedColormap.from_list(
     "ty_le_tre", ["#EDF5F2", "#87AAA3", "#255963"]
 ).with_extremes(bad="white")
-THANG_MAU_THOI_TIET = LinearSegmentedColormap.from_list(
-    "thoi_tiet", [(0, "#FBF1E6"), (0.3, "#DDB49C"), (0.6, "#A9634C"), (1, "#773C30")]
-).with_extremes(bad="white")
 
 
 class BoBieuDo:
@@ -406,7 +403,7 @@ class BoBieuDo:
         nguong = self.pt.a["bat_loi"]
         fig = self._trang_bao_cao(
             "Tổng quan lịch bay và thời tiết bất lợi",
-            f"{self._so_dep(tre)} / {self._so_dep(co_tre)} chuyến không hủy có dữ liệu trễ "
+            f"{self._so_dep(tre)} / {self._so_dep(co_tre)} chuyến không hủy và có dữ liệu trễ "
             f"đã khởi hành trễ từ {self.pt.a['tre_phut']} phút ({self._gia_tri(k['ty_le_cham_pct'], 2, '%')})."
             f"   Trung bình {self._gia_tri(k['phut_cham_tb'], 2)} phút trên cùng mẫu.",
             f"Bất lợi khi mưa ≥ {self._gia_tri(nguong['mua_in'])} inch, gió ≥ {nguong['gio_kt']} kt "
@@ -419,7 +416,7 @@ class BoBieuDo:
                               "Tỷ lệ trễ và hủy theo nhóm thời tiết", "Tỷ lệ trễ theo số yếu tố bất lợi"]):
             self._truc_bao_cao(ax, title)
         so = [co_tre - tre, tre, huy]
-        nhan = [f"Dưới {self.pt.a['tre_phut']} phút", f"Trễ ≥ {self.pt.a['tre_phut']} phút", "Hủy"]
+        nhan = [f"Trễ dưới {self.pt.a['tre_phut']} phút", f"Trễ ≥ {self.pt.a['tre_phut']} phút", "Hủy"]
         if n > co_tre + huy:
             so.append(n - co_tre - huy)
             nhan.append("Thiếu độ trễ")
@@ -456,7 +453,7 @@ class BoBieuDo:
         t = b.get("03_thoi_tiet/so_yeu_to")
         yeu_to.set_xticks(range(4))
         yeu_to.set_xlim(-0.4, 3.4)
-        yeu_to.set_xlabel("Số yếu tố bất lợi  •  n = chuyến không hủy có độ trễ trong nhóm", labelpad=10)
+        yeu_to.set_xlabel("Số yếu tố bất lợi  •  n là chuyến không hủy có độ trễ trong nhóm", labelpad=10)
         if t is not None and t.ty_le_cham_pct.notna().any():
             t = t.set_index("so_yeu_to").reindex(range(4))
             yeu_to.plot(t.index, t.ty_le_cham_pct, color=self.mau[0], marker="o", linewidth=2)
@@ -623,204 +620,6 @@ class BoBieuDo:
         thu.margins(x=0.07, y=0.32)
         self._luu(fig, "insight_04_thoi_gian")
 
-    def _doi_chieu_cung_lich(self, t):
-        if t is None:
-            return
-        t = t.dropna(subset=["chenh_tho_diem_pct", "chenh_cung_lich_diem_pct"])
-        if t.empty:
-            return
-        fig, ax = self._khung("Chênh lệch thô và sau đối chiếu cùng lịch", "", "")
-        fig.subplots_adjust(left=0.37, right=0.95, bottom=0.22)
-        y = np.arange(len(t))
-        for i, (_, row) in enumerate(t.iterrows()):
-            ax.plot([row.chenh_tho_diem_pct, row.chenh_cung_lich_diem_pct], [i, i],
-                    color=MAU_VIEN, linewidth=3, zorder=1)
-            ax.annotate(f"{row.chenh_cung_lich_diem_pct:+.2f}",
-                        (row.chenh_cung_lich_diem_pct, i),
-                        xytext=(6, 5), textcoords="offset points", fontsize=8)
-        ax.scatter(t.chenh_tho_diem_pct, y, color=self.mau[2], s=48,
-                   label="Thô", zorder=3)
-        ax.scatter(t.chenh_cung_lich_diem_pct, y, color=self.mau[1], s=48,
-                   label="Cùng năm-tháng và giờ", zorder=3)
-        nhan = [fill(row.so_sanh, 25) +
-                f"\nn={self._so_dep(row.n_xet_co_doi_chieu)}/{self._so_dep(row.n_nhom_xet)}"
-                for _, row in t.iterrows()]
-        ax.set_yticks(y, nhan)
-        ax.tick_params(axis="y", labelsize=7)
-        ax.invert_yaxis()
-        lo = min(0, t[["chenh_tho_diem_pct", "chenh_cung_lich_diem_pct"]].min().min())
-        hi = max(1, t[["chenh_tho_diem_pct", "chenh_cung_lich_diem_pct"]].max().max())
-        ax.set_xlim(lo-0.7, hi*1.2)
-        ax.axvline(0, color=MAU_TRUNG_TINH, linewidth=1)
-        ax.grid(False)
-        ax.grid(axis="x", color=MAU_LUOI)
-        ax.set_xlabel("Chênh lệch tỷ lệ trễ (điểm phần trăm)\n"
-                      "n = chuyến xét có đối chiếu / toàn bộ chuyến xét", fontsize=8)
-        ax.legend(loc="lower left", bbox_to_anchor=(0, 1), frameon=False, fontsize=8)
-        self._luu(fig, "33_doi_chieu_cung_lich")
-
-    def _hang_cung_lich(self, t):
-        if t is None:
-            return
-        t = t.dropna(subset=["chenh_cung_lich_diem_pct"]).sort_values("chenh_cung_lich_diem_pct")
-        if t.empty:
-            return
-        fig, ax = self._khung("Hãng so với các hãng khác cùng lịch", "", "")
-        fig.subplots_adjust(left=0.18, right=0.93, bottom=0.24)
-        y = np.arange(len(t))
-        bars = ax.barh(y, t.chenh_cung_lich_diem_pct,
-                       color=[self.mau[4] if v < 0 else self.mau[1] for v in t.chenh_cung_lich_diem_pct])
-        ax.set_yticks(y, [f"{r.Reporting_Airline}\nn={self._so_dep(r.n_cung_lich)}"
-                         for _, r in t.iterrows()])
-        ax.tick_params(axis="y", labelsize=7)
-        ax.invert_yaxis()
-        ax.bar_label(bars, fmt="%+.1f", padding=4, fontsize=8)
-        ax.axvline(0, color=MAU_CHU_PHU, linewidth=1)
-        ax.set_xlim(min(0, t.chenh_cung_lich_diem_pct.min())*1.3,
-                    max(1, t.chenh_cung_lich_diem_pct.max())*1.3)
-        ax.grid(False)
-        ax.grid(axis="x", color=MAU_LUOI)
-        ax.set_xlabel("Chênh lệch (điểm phần trăm)\n"
-                      "Xanh: thấp hơn nền; hồng: cao hơn nền các hãng khác", fontsize=8)
-        self._luu(fig, "34_hang_cung_lich")
-
-    def _thoi_tiet_tung_hang(self, t):
-        if t is None:
-            return
-        t = t.dropna(subset=["tre_tham_chieu_pct", "tre_bat_loi_pct"])
-        t = t.sort_values("chenh_diem_pct")
-        if t.empty:
-            return
-        fig, ax = self._khung("Chênh lệch thời tiết có giống nhau ở mọi hãng?", "", "")
-        fig.subplots_adjust(left=0.29, right=0.94, bottom=0.23)
-        y = np.arange(len(t))
-        for i, (_, row) in enumerate(t.iterrows()):
-            ax.plot([row.tre_tham_chieu_pct, row.tre_bat_loi_pct], [i, i],
-                    color=MAU_VIEN, linewidth=3)
-        for cot, nhan, mau in [("tre_tham_chieu_pct", "Tham chiếu", self.mau[0]),
-                               ("tre_bat_loi_pct", "Bất lợi", self.mau[1])]:
-            ax.scatter(t[cot], y, s=46, color=mau, label=nhan, zorder=3)
-        for i, (_, row) in enumerate(t.iterrows()):
-            if row.mau_nho:
-                ax.scatter([row.tre_tham_chieu_pct, row.tre_bat_loi_pct], [i, i],
-                           s=100, facecolors="none", edgecolors=MAU_CHU, zorder=4)
-        ax.set_yticks(y, [f"{r.Reporting_Airline}: {self._so_dep(r.n_bat_loi)}/"
-                         f"{self._so_dep(r.n_tham_chieu)}" for _, r in t.iterrows()])
-        ax.tick_params(axis="y", labelsize=8)
-        ax.invert_yaxis()
-        ax.set_xlim(0, max(1, t[["tre_tham_chieu_pct", "tre_bat_loi_pct"]].max().max())*1.13)
-        ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
-        ax.grid(False)
-        ax.grid(axis="x", color=MAU_LUOI)
-        ax.legend(loc="lower left", bbox_to_anchor=(0, 1), frameon=False, fontsize=8, ncol=2)
-        ax.set_xlabel("Tỷ lệ trễ (%) • nhãn hãng: n bất lợi / n tham chiếu\n"
-                      "Vòng đen: ít mẫu; so sánh trong hãng chưa đối chiếu lịch", fontsize=8)
-        self._luu(fig, "35_thoi_tiet_tung_hang")
-
-    def _chenh_theo_gio(self, t):
-        if t is None:
-            return
-        t = t.dropna(subset=["chenh_diem_pct"]).sort_values("local_hour")
-        if t.empty:
-            return
-        fig, ax = self._khung("Khoảng cách hai nhóm thời tiết theo giờ", "", "Điểm phần trăm")
-        bars = ax.bar(t.local_hour, t.chenh_diem_pct,
-                      color=[self.mau[4] if v < 0 else self.mau[1] for v in t.chenh_diem_pct])
-        for bar, nho in zip(bars, t.mau_nho):
-            if nho:
-                bar.set_hatch("///")
-                bar.set_edgecolor("white")
-        du = t.loc[~t.mau_nho]
-        if not du.empty:
-            row = du.loc[du.chenh_diem_pct.idxmax()]
-            ax.annotate(f"{row.chenh_diem_pct:+.2f} đpt\nn bất lợi={self._so_dep(row.n_bat_loi)}",
-                        (row.local_hour, row.chenh_diem_pct),
-                        xytext=(-50, 18), textcoords="offset points", fontsize=8,
-                        arrowprops={"arrowstyle": "-", "color": MAU_CHU_PHU})
-        ax.axhline(0, color=MAU_CHU_PHU, linewidth=1)
-        ax.set_xticks(t.local_hour, [f"{int(v):02d}h" for v in t.local_hour], rotation=50)
-        ax.tick_params(axis="x", labelsize=7)
-        ax.set_ylim(min(0, t.chenh_diem_pct.min())-1.5,
-                    max(1, t.chenh_diem_pct.max())*1.45)
-        ax.set_xlabel("Giờ địa phương • bất lợi − tham chiếu\n"
-                      "So sánh trong giờ, chưa đối chiếu cùng năm-tháng", fontsize=8)
-        self._luu(fig, "36_chenh_theo_gio")
-
-    def _quanh_moc_gio(self, t, huy=False):
-        cot = "ty_le_huy_pct" if huy else "ty_le_cham_pct"
-        if t is None or t[cot].isna().all():
-            return
-        t = t.sort_values("lech_gio")
-        title = ("Hủy chuyến và số mốc quan sát được" if huy
-                 else "Thời tiết và trễ biến đổi khác nhịp")
-        fig, ax = self._khung(title, "", "Tỷ lệ (%)")
-        if huy:
-            ax.plot(t.lech_gio, t.ty_le_huy_pct, color=self.mau[2], marker="o",
-                    linewidth=2.5, label="Hủy / lịch bay")
-            for _, row in t.iterrows():
-                ax.annotate(f"n={int(row.so_moc)}", (row.lech_gio, row.ty_le_huy_pct),
-                            xytext=(0, 9), textcoords="offset points", ha="center", fontsize=7)
-            ax.set_ylim(0, max(1, t.ty_le_huy_pct.max())*1.45)
-        else:
-            for col, nhan, color in [("bat_loi_pct", "Bất lợi / chuyến đủ ba số đo", self.mau[1]),
-                                     ("ty_le_cham_pct", "Trễ / chuyến đủ độ trễ", self.mau[0])]:
-                ax.plot(t.lech_gio, t[col], color=color, marker="o", linewidth=2.5, label=nhan)
-            ax.set_ylim(0, 105)
-        ax.axvline(0, color=MAU_CHU_PHU, linestyle="--", linewidth=1.2)
-        ax.set_xticks(t.lech_gio, [f"{int(v):+d}" for v in t.lech_gio])
-        ax.set_xlabel("Giờ so với mốc bất lợi (0)\n"
-                      "n = số mốc còn quan sát được; mẫu thay đổi theo độ lệch", fontsize=8)
-        ax.legend(loc="lower left", bbox_to_anchor=(0, 1), frameon=False, fontsize=8)
-        self._luu(fig, "37_quanh_moc_huy" if huy else "37_quanh_moc_gio")
-
-    def _truoc_trong_sau(self, t, thoi_tiet=False):
-        if t is None or t.empty:
-            return
-        t = t.dropna(subset=["ngay_moc"]).copy()
-        if t.empty:
-            return
-        t["ngay_moc"] = pd.to_datetime(t.ngay_moc)
-        title = "Mức bất lợi quanh những ngày được chọn" if thoi_tiet else (
-            "Tỷ lệ trễ trước, trong và sau từng ngày mốc")
-        fig, ax = self._khung(title, "Ngày so với mốc", "Tỷ lệ trễ (%)")
-        fig.subplots_adjust(bottom=0.23)
-        if thoi_tiet:
-            mat = t.pivot(index="ngay_moc", columns="lech_ngay", values="bat_loi_pct")
-            ax.grid(False)
-            anh = ax.imshow(mat.to_numpy(dtype=float), cmap=THANG_MAU_THOI_TIET, aspect="auto",
-                            vmin=0, vmax=100)
-            ax.set_xticks(range(len(mat.columns)), [f"{int(v):+d}" for v in mat.columns])
-            ax.set_yticks(range(len(mat)), [v.strftime("%d/%m/%Y") for v in mat.index])
-            ax.set_ylabel("Ngày mốc được chọn", fontsize=9)
-            for i in range(len(mat)):
-                for j in range(len(mat.columns)):
-                    v = mat.iloc[i, j]
-                    if pd.notna(v):
-                        ax.text(j, i, f"{v:.0f}%", ha="center", va="center", fontsize=9,
-                                color="white" if v > 60 else "black")
-            fig.colorbar(anh, ax=ax, label="% chuyến đủ ba số đo gặp bất lợi",
-                         fraction=0.04, pad=0.025)
-        else:
-            for i, (ngay, g) in enumerate(t.groupby("ngay_moc", sort=True)):
-                y = g.ty_le_cham_pct.mask(g.mau_tre_nho)
-                ax.plot(g.lech_ngay, y, marker="o", linewidth=2.4,
-                        color=self.mau[i % len(self.mau)], label=ngay.strftime("%d/%m/%Y"))
-                moc = g.loc[g.lech_ngay.eq(0) & ~g.mau_tre_nho]
-                if not moc.empty:
-                    r = moc.iloc[0]
-                    ax.annotate(f"{r.ty_le_cham_pct:.1f}% (n={int(r.co_du_lieu_tre)})",
-                                (0, r.ty_le_cham_pct), xytext=(5, -17 if i % 2 else 8),
-                                textcoords="offset points", fontsize=7,
-                                color=self.mau[i % len(self.mau)])
-            ax.axvline(0, color=MAU_CHU_PHU, linestyle="--", linewidth=1)
-            ax.set_xticks(sorted(t.lech_ngay.unique()))
-            ax.set_ylim(0, max(1, t.ty_le_cham_pct.max())*1.35)
-            ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncol=3,
-                      frameon=False, fontsize=8)
-        ax.set_xlabel("Ngày so với ngày mốc (0)\n"
-                      "Chọn ngày có tỷ lệ bất lợi cao; cửa sổ không chồng nhau", fontsize=8)
-        self._luu(fig, "38_su_kien_thoi_tiet" if thoi_tiet else "38_su_kien_tre")
-
     def _ve_ghep(self, b):
         # Mỗi ô gọi lại hàm vẽ từ bảng gốc, không ghép ảnh PNG đã xuất.
         # Cấu trúc: phương thức, tham số của phương thức đó.
@@ -896,45 +695,12 @@ class BoBieuDo:
                   "Tổng phút trễ tập trung ở nhóm ngày nào?", "Tỷ trọng phút (%)"),
             ngang(t, "FlightDate", "ty_le_cham_pct",
                   "Các ngày có tỷ lệ trễ cao (đủ mẫu)", "Tỷ lệ trễ (%)"),
-            duong("10_ngay/quanh_gio_bat_loi", "lech_gio",
-                  "Quanh mốc giờ thời tiết bất lợi", "Số giờ so với mốc bất lợi"),
-        ]))
-        cung_lich = b.get("04_so_sanh/cung_thang_gio")
-        ghi_chu_lich = ("Đối chiếu cùng năm-tháng và giờ; "
-                        "chưa loại hết khác biệt hãng, tuyến và vận hành.")
-        if cung_lich is not None:
-            dong = cung_lich.loc[cung_lich.so_sanh.eq("Bất lợi so với tham chiếu")]
-            if not dong.empty:
-                r = dong.iloc[0]
-                ghi_chu_lich = (f"Bất lợi − tham chiếu: {r.chenh_tho_diem_pct:+.2f} đpt (thô) → "
-                                f"{r.chenh_cung_lich_diem_pct:+.2f} đpt (cùng năm-tháng và giờ).")
-        nhom.append(("insight_09_doi_chieu_cung_lich", "Khác biệt còn lại khi đối chiếu cùng lịch",
-                     ghi_chu_lich, [
-            (self._doi_chieu_cung_lich, (cung_lich,)),
-            (self._hang_cung_lich, (b.get("05_hang_bay/tong_hop"),)),
-            (self._thoi_tiet_tung_hang, (b.get("04_so_sanh/chenh_lech_hang"),)),
-            (self._chenh_theo_gio, (b.get("04_so_sanh/chenh_lech_gio"),)),
-        ]))
-        quanh_gio = b.get("10_ngay/quanh_gio_bat_loi")
-        ghi_chu_moc = "Đọc đồng thời diễn biến quanh mốc giờ và từng trường hợp ngày cụ thể."
-        if quanh_gio is not None:
-            moc = quanh_gio.loc[quanh_gio.lech_gio.eq(0)]
-            sau = quanh_gio.loc[quanh_gio.lech_gio.gt(0)].dropna(subset=["ty_le_cham_pct"])
-            if not moc.empty and not sau.empty:
-                a = moc.iloc[0]
-                z = sau.loc[sau.ty_le_cham_pct.idxmax()]
-                ghi_chu_moc = (f"Trễ tại mốc: {a.ty_le_cham_pct:.2f}% → "
-                               f"{z.ty_le_cham_pct:.2f}% ở +{int(z.lech_gio)} giờ; "
-                               f"bất lợi: {a.bat_loi_pct:.1f}% → {z.bat_loi_pct:.1f}%.")
-        nhom.append(("insight_10_quanh_dot_bat_loi", "Quanh mốc bất lợi: trễ có giảm ngay?",
-                     ghi_chu_moc, [
-            (self._quanh_moc_gio, (quanh_gio,)),
-            (self._quanh_moc_gio, (quanh_gio, True)),
-            (self._truoc_trong_sau, (b.get("10_ngay/tung_ngay"),)),
-            (self._truoc_trong_sau, (b.get("10_ngay/tung_ngay"), True)),
         ]))
         for trang in nhom:
             self._ve_cac_o(*trang)
+        # Dọn đúng hai PNG của bộ hình ghép cũ khi xuất lại vào cùng thư mục.
+        for ten_cu in ("insight_09_doi_chieu_cung_lich.png", "insight_10_quanh_dot_bat_loi.png"):
+            (self.thu_muc / ten_cu).unlink(missing_ok=True)
 
     def _ve_cac_o(self, ten, tieu_de, ghi_chu, cac_o):
         hang = int(np.ceil(len(cac_o) / 2))
@@ -965,15 +731,6 @@ class BoBieuDo:
                  f"{self.pt.ch.san_bay} | {d.Year.min()}–{d.Year.max()} | BTS × IEM   •   "
                  f"Trễ ≥ {self.pt.a['tre_phut']} phút / chuyến không hủy có độ trễ; "
                  "hủy / toàn bộ lịch bay.", fontsize=10, color=MAU_CHU_PHU)
-        note = (f"Gạch chéo: mẫu trễ < {self.pt.a['mau_nho']} chuyến. "
-                "Ô trắng ma trận: thiếu/ít mẫu. So sánh mô tả, không suy ra nhân quả.")
-        if ten == "insight_09_doi_chieu_cung_lich":
-            note = ("Chỉ ô 1–2 đối chiếu cùng lịch; ô 3–4 so sánh trong hãng/giờ. "
-                    "Đpt = điểm phần trăm. Đối chiếu mô tả, không phải tác động nhân quả.")
-        elif ten == "insight_10_quanh_dot_bat_loi":
-            note = ("Số mốc thay đổi theo độ lệch giờ; các ngày được chọn có mức bất lợi cao. "
-                    "Không có nhóm chứng và chưa tách ảnh hưởng của lịch bay.")
-        cuoi.text(0.035, 0.30, note, fontsize=10, color=MAU_CHU_PHU)
         if co_du_lieu:
             self._luu(fig, ten)
         else:
