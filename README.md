@@ -1,12 +1,12 @@
 # Trễ khởi hành và thời tiết tại sân bay JFK
 
-## Câu hỏi phân tích
+## Cau hoi phan tich
 
 Tỷ lệ chuyến bay khởi hành trễ từ 15 phút trở lên tại sân bay JFK thay đổi như thế nào theo điều kiện thời tiết, thời gian khởi hành dự kiến, hãng hàng không và thời gian trong giai đoạn 2023–2025?
 
 Đơn vị phân tích là một chuyến theo lịch khởi hành tại JFK. BTS cho biết chuyến có trễ hoặc bị hủy. IEM cho biết điều kiện thời tiết tại sân bay trước giờ khởi hành dự kiến. Cả Project sẽ cần dùng cả hai bảng để so sánh theo thời tiết.
 
-## Nguồn dữ liệu
+## Nguon du lieu
 
 | Nguồn | Phạm vi của bản dữ liệu nhóm cung cấp | Vị trí trong dự án |
 |---|---|---|
@@ -17,7 +17,7 @@ Cấu hình mặc định trỏ `duong_dan.bts` tới thư mục chứa 36 ZIP g
 
 Hai nguồn được ghi công ở trên. Khi chuẩn bị hồ sơ nộp, nhóm cần đối chiếu điều kiện sử dụng và ngày tải gốc với nơi cung cấp. Các bản ZIP mã nguồn chưa lưu đủ thông tin này.
 
-## Cách chạy dự án
+## Cach chay
 
 Trong thư mục gốc, dùng PowerShell với Python 3.13. Bản giao tại máy đã có thư mục ZIP BTS và tệp IEM thô. Nếu tải mã từ GitHub, lấy bộ ZIP BTS và CSV IEM trong bản giao của nhóm và đặt đúng các vị trí trên. Thư mục `data/external/` dành cho bảng tra ngoài, hiện để trống.
 
@@ -41,16 +41,7 @@ Bước sau đọc dữ liệu của bước trước. Khi chạy riêng, bướ
 
 Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Hai notebook chạy độc lập, ưu tiên CSV trung gian chưa làm sạch để chạy nhanh. Khi thay nguồn hoặc cấu hình nạp, đặt `SU_DUNG_BANG_TAM = False` trong notebook để đọc lại `data/raw/`, hoặc cập nhật bảng trung gian bằng `python chay.py --giai-doan nap`. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
 
-## Bảng kết quả phân tích
-
-Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 8 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
-
-- Muốn đọc diễn biến theo tháng, mở `02_thoi_gian/nam_thang.csv` để thấy số chuyến, tỷ lệ trễ, hủy và độ phủ quan trắc trên cùng một dòng.
-- Muốn so ngưỡng thời tiết, mở `03_thoi_tiet/nguong_thoi_tiet.csv` và lọc một `yeu_to` trước khi so các mức. Bảng `03_thoi_tiet/hien_tuong.csv` cho biết thêm thời gian lăn bánh theo hiện tượng.
-- Muốn so hãng, mở `05_hang_bay/tong_hop.csv`. Cột `n_cung_lich` cho biết bao nhiêu chuyến có hãng khác để đối chiếu trong cùng năm-tháng và giờ.
-- Muốn tra ngày nhiều trễ hoặc diễn biến quanh ngày bất lợi, mở `10_ngay/tung_ngay.csv` và lọc theo `hang_ty_le_tre` hoặc `ngay_moc`.
-
-## Cáu trúc của thư mục dự án
+## Cau truc thu muc
 
 - `chay.py` điều phối lệnh. `cau_hinh.yaml` quy định đầu vào, nơi lưu, khóa, mốc phân nhóm và seed.
 - `src/flight_weather/` chứa bảy tệp Python, xuất sáu hàm qua `__init__.py`.
@@ -66,7 +57,7 @@ Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục l
 
 Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống kê mức trễ từ KhanhDuy, phép ghép theo thời điểm, phân tích theo nhóm và cấu trúc kiểm thử từ Quy-Doan, mẫu kiểm thử, khôi phục METAR và so sánh hãng cùng lịch từ TRIBACCO29_11. Mã đã được chỉnh sửa và bổ sung với hỗ trợ của Codex.
 
-## Danh sách lớp
+## Danh sach lop
 
 | Lớp | Tệp | Trách nhiệm |
 |---|---|---|
@@ -86,7 +77,7 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | BoBieuDo | bieu_do.py | Nhận đối tượng PhanTichJFK và vẽ từ chính bảng đã tính. |
 | QuyTrinh | chay.py | Điều phối, ghi dữ liệu trung gian và xuất kết quả. |
 
-## Làm sạch như thế nào ?
+## Quyet dinh lam sach du lieu
 
 | Khuyết tật hoặc tình huống | Xử lý trên bản dữ liệu kèm theo | Lý do |
 |---|---|---|
@@ -98,7 +89,7 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | Quan trắc không khớp | Ghép trái theo Origin = station, lấy giờ IEM mới nhất không sau lịch bay và cách tối đa 60 phút. Giữ 70 chuyến không khớp. | Bảo toàn lịch bay và tránh dùng thông tin tương lai. |
 | Chuyến hủy hoặc thiếu độ trễ | Tách mẫu tính tỷ lệ hủy và mẫu tính trễ. | Chuyến hủy không được tính là chuyến đúng giờ. |
 
-## Kết quả chính
+## Ket qua chinh
 
 Có **76.022 trong 353.692 chuyến** có số liệu khởi hành trễ từ 15 phút, tương đương **21,494%**. Số phút trễ trung bình là **17,518**. Trong 361.156 chuyến theo lịch có **7.464 chuyến hủy** (2,067%).
 
@@ -111,6 +102,15 @@ Trong 360.916 chuyến có đủ ba chỉ báo, nhóm bất lợi đạt ít nh�
 
 Tỷ lệ trễ cao hơn **8,196 điểm phần trăm** ở nhóm bất lợi. Khi so với các chuyến tham chiếu cùng năm-tháng và giờ, chênh lệch là **8,461 điểm phần trăm**. Kết quả mô tả mối liên hệ. Sự khác biệt về hãng, điểm đến, lịch bay hoặc tình trạng chuyến trước cũng có thể góp phần vào chênh lệch.
 
-## Môi trường
+### Bảng kết quả phân tích
+
+Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 8 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
+
+- Muốn đọc diễn biến theo tháng, mở `02_thoi_gian/nam_thang.csv` để thấy số chuyến, tỷ lệ trễ, hủy và độ phủ quan trắc trên cùng một dòng.
+- Muốn so ngưỡng thời tiết, mở `03_thoi_tiet/nguong_thoi_tiet.csv` và lọc một `yeu_to` trước khi so các mức. Bảng `03_thoi_tiet/hien_tuong.csv` cho biết thêm thời gian lăn bánh theo hiện tượng.
+- Muốn so hãng, mở `05_hang_bay/tong_hop.csv`. Cột `n_cung_lich` cho biết bao nhiêu chuyến có hãng khác để đối chiếu trong cùng năm-tháng và giờ.
+- Muốn tra ngày nhiều trễ hoặc diễn biến quanh ngày bất lợi, mở `10_ngay/tung_ngay.csv` và lọc theo `hang_ty_le_tre` hoặc `ngay_moc`.
+
+## Moi truong
 
 Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu.
