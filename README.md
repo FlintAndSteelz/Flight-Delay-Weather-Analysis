@@ -43,7 +43,7 @@ Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời ti�
 
 ## Bảng kết quả phân tích
 
-Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 10 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
+Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục lục CSV và 8 hình tổng hợp. Khi chạy lại bước phân tích, chương trình dùng mục lục lần trước để dọn các CSV đã ngừng xuất.
 
 - Muốn đọc diễn biến theo tháng, mở `02_thoi_gian/nam_thang.csv` để thấy số chuyến, tỷ lệ trễ, hủy và độ phủ quan trắc trên cùng một dòng.
 - Muốn so ngưỡng thời tiết, mở `03_thoi_tiet/nguong_thoi_tiet.csv` và lọc một `yeu_to` trước khi so các mức. Bảng `03_thoi_tiet/hien_tuong.csv` cho biết thêm thời gian lăn bánh theo hiện tượng.
@@ -58,7 +58,7 @@ Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục l
 - `tests/` có bốn mô-đun kiểm thử. `tests/du_lieu_mau/` chứa mẫu độc lập. `pytest.ini` khai báo đường dẫn import và vùng tạm riêng.
 - [EDA trước tiền xử lý](notebooks/1.0-khao-sat-ban-dau.ipynb): khảo sát nguồn, phạm vi, dtype, missing, trùng, giá trị bất hợp lý, phân bố và bộ nhớ trước làm sạch.
 - [EDA sau làm sạch](notebooks/2.0-eda-sau-lam-sach.ipynb): chuẩn bị bảng sạch bằng mã nguồn chung, kiểm tra kết quả xử lý và phép ghép, phân tích trễ/hủy, đối chiếu cùng lịch và xem toàn bộ biểu đồ. Hai notebook hợp nhất nội dung của 12 notebook trước đây.
-- Mặc định xuất tối đa 10 hình insight; hình 1 có 6 chỉ số nhanh và 6 ô tổng quan, các hình còn lại gộp 3–6 ô cùng chủ đề. Hình 2 có ma trận hiện tượng theo tháng (% lịch bay), hình 4 thể hiện tỷ lệ trễ theo từng giờ địa phương 00h–23h. Đổi `bieu_do.kieu_xuat` trong YAML: `ghep` (mặc định), `don` (31 hình lẻ), `tat-ca` (cả hai). Hai hình 9–10 đi sâu vào đối chiếu cùng lịch và diễn biến quanh mốc bất lợi, dùng các bảng phân tích đã có. `bieu_do.mau` quy định bảng màu, với xanh lam ngả lục cho nhóm tham chiếu và cam đất cho nhóm bất lợi. Chỉ xuất hình có dữ liệu phù hợp. Cột gạch chéo chỉ nhóm có mẫu trễ nhỏ; ô trắng ở ma trận là thiếu dữ liệu hoặc không đủ mẫu. Hình mới chỉ trình bày lại bảng có sẵn trong `phan_tich.py`.
+- Mặc định xuất tối đa 8 hình insight; hình 1 có 6 chỉ số nhanh và 6 ô tổng quan, các hình còn lại gộp 3–6 ô cùng chủ đề. Hình 2 có ma trận hiện tượng theo tháng (% lịch bay), hình 4 thể hiện tỷ lệ trễ theo từng giờ địa phương 00h–23h. Đổi `bieu_do.kieu_xuat` trong YAML: `ghep` (mặc định), `don` (31 hình lẻ), `tat-ca` (cả hai). Hình 8 gồm phân bố số chuyến theo mức trễ, tỷ trọng phút trễ theo nhóm ngày và các ngày có tỷ lệ trễ cao. `bieu_do.mau` quy định bảng màu, với xanh lam ngả lục cho nhóm tham chiếu và cam đất cho nhóm bất lợi. Chỉ xuất hình có dữ liệu phù hợp. Cột gạch chéo chỉ nhóm có mẫu trễ nhỏ; ô trắng ở ma trận là thiếu dữ liệu hoặc không đủ mẫu. Hình mới chỉ trình bày lại bảng có sẵn trong `phan_tich.py`.
 - [Ghi nhận thay đổi](tai_lieu/THAY_DOI.md) liệt kê thay đổi và các mục còn cần nhóm hoàn thiện trước khi nộp.
 - `ket_qua/` có `bang/`, `hinh/`, `nhat_ky.log`, `tom_tat.json`. Git bỏ qua dữ liệu, đầu ra, bộ nhớ đệm và môi trường ảo.
 - [Từ điển dữ liệu](tai_lieu/tu_dien_du_lieu.md) mô tả cột, đơn vị và cách đọc bảng. Báo cáo và slide của nhóm đặt trong `tai_lieu/` khi hoàn thành.
