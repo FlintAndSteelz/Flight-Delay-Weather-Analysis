@@ -1,12 +1,12 @@
 # Trễ khởi hành và thời tiết tại sân bay JFK
 
-## Cau hoi phan tich
+## Câu hỏi phân tích
 
 Tỷ lệ chuyến bay khởi hành trễ từ 15 phút trở lên tại sân bay JFK thay đổi như thế nào theo điều kiện thời tiết, thời gian khởi hành dự kiến, hãng hàng không và thời gian trong giai đoạn 2023–2025?
 
 Đơn vị phân tích là một chuyến theo lịch khởi hành tại JFK. BTS cho biết chuyến có trễ hoặc bị hủy. IEM cho biết điều kiện thời tiết tại sân bay trước giờ khởi hành dự kiến. Cả Project sẽ cần dùng cả hai bảng để so sánh theo thời tiết.
 
-## Nguon du lieu
+## Nguồn dữ liệu
 
 | Nguồn | Phạm vi của bản dữ liệu nhóm cung cấp | Vị trí trong dự án |
 |---|---|---|
@@ -17,9 +17,103 @@ Cấu hình mặc định trỏ `duong_dan.bts` tới thư mục chứa 36 ZIP g
 
 Hai nguồn được ghi công ở trên. Khi chuẩn bị hồ sơ nộp, nhóm cần đối chiếu điều kiện sử dụng và ngày tải gốc với nơi cung cấp. Các bản ZIP mã nguồn chưa lưu đủ thông tin này.
 
-## Cach chay
+## Tải dữ liệu gốc (dataset)
 
-Trong thư mục gốc, dùng PowerShell với Python 3.13. Bản giao tại máy đã có thư mục ZIP BTS và tệp IEM thô. Nếu tải mã từ GitHub, lấy bộ ZIP BTS và CSV IEM trong bản giao của nhóm và đặt đúng các vị trí trên. Thư mục `data/external/` dành cho bảng tra ngoài, hiện để trống.
+Chỉ cần chọn **một trong hai cách** dưới đây. Dự án phân tích các chuyến khởi hành từ JFK trong giai đoạn 2023–2025. Dữ liệu thời tiết được lưu từ 2022 đến hết 2025.
+
+### Cách 1 — Tải bộ dữ liệu của nhóm từ Google Drive (khuyến nghị)
+
+[Mở thư mục dữ liệu gốc trên Google Drive](https://drive.google.com/drive/folders/1rcirCM06_SSS7WX8mdmfyVUiZjYcAQVN).
+
+1. Mở thư mục [bts](https://drive.google.com/drive/folders/1ynU4rxaSsLT7aRiWlBHkpB4_ZlNwVwpV). Thư mục này chứa 48 tệp ZIP (2022–2025). Chỉ chọn 36 tệp của các năm **2023, 2024, 2025** rồi tải xuống.
+2. Mở thư mục [weather](https://drive.google.com/drive/folders/1viOi5Z9yNsxz9YczqjIgMDIC00PpG_3u) và tải tệp `iem_jfk_2022_2025.csv`.
+3. Nếu Google Drive đóng gói nhiều tệp tải xuống thành ZIP chung, giải nén lớp ZIP chung. Giữ nguyên từng ZIP tháng của BTS.
+4. Đặt các tệp đúng vị trí theo cấu trúc thư mục ở cuối mục này.
+
+Nên sử dụng bộ dữ liệu nhóm đã cung cấp để tái lập kết quả báo cáo.
+
+### Cách 2 — Tải trực tiếp từ các nguồn chính thức
+
+#### 2.1. Dữ liệu chuyến bay BTS (Bureau of Transportation Statistics)
+
+- Nguồn: [BTS PREZIP](https://www.transtats.bts.gov/PREZIP/).
+- Bộ dữ liệu: Reporting Carrier On-Time Performance (1987–present).
+- Phạm vi: tháng 01/2023 đến tháng 12/2025, đủ 36 tệp ZIP. Dữ liệu thô bao gồm tất cả sân bay, chương trình sẽ lọc `Origin = JFK`.
+
+Tải thủ công các tệp theo mẫu tên:
+
+```text
+On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip
+...
+On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip
+```
+
+Hoặc sử dụng script tải song song có sẵn trong dự án. Mở PowerShell tại thư mục chứa `chay.py`, sau đó chạy:
+
+```powershell
+python scripts/tai_bts_6_luong.py --nam 2023 --so-luong 6
+python scripts/tai_bts_6_luong.py --nam 2024 --so-luong 6
+python scripts/tai_bts_6_luong.py --nam 2025 --so-luong 6
+```
+
+Script lưu ZIP tại `data/raw/bts/` và bỏ qua các ZIP đã tồn tại nếu hợp lệ. Không chạy script thiếu tham số `--nam` nếu chỉ muốn tải 36 tháng, vì mặc định script tải cả năm 2022. Không giải nén từng ZIP tháng.
+
+#### 2.2. Dữ liệu thời tiết IEM (Iowa Environmental Mesonet)
+
+Mở [IEM ASOS/AWOS/METAR Data Download](https://mesonet.agron.iastate.edu/request/download.phtml) và chọn các thông số sau.
+
+| Thông số | Giá trị |
+|---|---|
+| Network | New York ASOS (NY_ASOS) |
+| Station | JFK — John F. Kennedy International Airport |
+| Data | All available data (bao gồm METAR) |
+| Start Date | 01/01/2022 |
+| End Date | 01/01/2026 (không bao gồm ngày kết thúc) |
+| Timezone | UTC |
+| Data Format | CSV, comma-delimited |
+| Latitude + Longitude | Không |
+| Elevation | Không |
+| Missing data | M |
+| Trace reports | T |
+| Report Types | Routine / Once Hourly và Specials |
+
+Nhấn **Get Data**, lưu tệp CSV và đổi tên thành `iem_jfk_2022_2025.csv`. Đặt tại `data/raw/weather/`. Giữ nguyên đơn vị gốc của IEM (°F, knot, inch, dặm, ft). Không mở rồi lưu lại bằng Excel.
+
+Bản dữ liệu nhóm có 39.924 bản tin IEM và 30 cột. Dữ liệu tải lại từ nguồn có thể có khác biệt do cơ sở dữ liệu được cập nhật. Khi cần tái lập chính xác báo cáo, ưu tiên Cách 1.
+
+### Cấu trúc thư mục sau khi tải
+
+Nếu clone từ GitHub, tự tạo các thư mục dữ liệu nếu chưa có. Đặt chúng ngay dưới thư mục gốc của dự án.
+
+```text
+MTH10605_DoAnCuoiKi/
+├── chay.py
+├── cau_hinh.yaml
+├── data/
+│   └── raw/
+│       ├── bts/
+│       │   ├── On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2023_1.zip
+│       │   ├── ...
+│       │   └── On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip
+│       └── weather/
+│           └── iem_jfk_2022_2025.csv
+├── notebooks/
+├── scripts/
+└── src/
+```
+
+Kiểm tra nhanh bằng PowerShell:
+
+```powershell
+(Get-ChildItem data/raw/bts -File -Filter *.zip).Count
+Test-Path data/raw/weather/iem_jfk_2022_2025.csv
+```
+
+Kết quả mong đợi lần lượt là `36` và `True`. Đối chiếu thêm mỗi năm có đủ 12 tháng. Không đặt ZIP tổng hợp hoặc ZIP năm 2022 vào thư mục BTS dùng cho lần chạy này. Sau đó thực hiện phần **Cach chay** bên dưới. Các thư mục trung gian và kết quả được chương trình tạo khi chạy.
+
+## Cách chạy
+
+Trong thư mục gốc, dùng PowerShell với Python 3.13. Chuẩn bị ZIP BTS và CSV IEM theo một trong hai cách tải dữ liệu ở trên. Thư mục `data/external/` dành cho bảng tra ngoài, hiện để trống.
 
 ```powershell
 python -m venv .venv
@@ -41,7 +135,7 @@ Bước sau đọc dữ liệu của bước trước. Khi chạy riêng, bướ
 
 Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời tiết](ket_qua/hinh/insight_01_bat_loi.png) và [tóm tắt](ket_qua/tom_tat.json) sau khi chạy. Có thể mở notebook trong Jupyter với kernel Python có các thư viện dự án. Notebook chỉ khảo sát; hình thử lưu ở thư mục tạm rồi xóa. Hai notebook chạy độc lập, ưu tiên CSV trung gian chưa làm sạch để chạy nhanh. Khi thay nguồn hoặc cấu hình nạp, đặt `SU_DUNG_BANG_TAM = False` trong notebook để đọc lại `data/raw/`, hoặc cập nhật bảng trung gian bằng `python chay.py --giai-doan nap`. Mở notebook bằng VS Code/Jupyter với kernel Python đã cài `requirements.txt`.
 
-## Cau truc thu muc
+## Cấu trúc thư mục
 
 - `chay.py` điều phối lệnh. `cau_hinh.yaml` quy định đầu vào, nơi lưu, khóa, mốc phân nhóm và seed.
 - `src/flight_weather/` chứa bảy tệp Python, xuất sáu hàm qua `__init__.py`.
@@ -57,7 +151,7 @@ Xem [mục lục CSV](ket_qua/bang/MUC_LUC.csv), [hình tổng hợp thời ti�
 
 Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống kê mức trễ từ KhanhDuy, phép ghép theo thời điểm, phân tích theo nhóm và cấu trúc kiểm thử từ Quy-Doan, mẫu kiểm thử, khôi phục METAR và so sánh hãng cùng lịch từ TRIBACCO29_11. Mã đã được chỉnh sửa và bổ sung với hỗ trợ của Codex.
 
-## Danh sach lop
+## Danh sách các lớp
 
 | Lớp | Tệp | Trách nhiệm |
 |---|---|---|
@@ -77,7 +171,7 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | BoBieuDo | bieu_do.py | Nhận đối tượng PhanTichJFK và vẽ từ chính bảng đã tính. |
 | QuyTrinh | chay.py | Điều phối, ghi dữ liệu trung gian và xuất kết quả. |
 
-## Quyet dinh lam sach du lieu
+## Quyết định làm sạch dữ liệu
 
 | Khuyết tật hoặc tình huống | Xử lý trên bản dữ liệu kèm theo | Lý do |
 |---|---|---|
@@ -89,7 +183,7 @@ Bản hợp nhất kế thừa quy tắc chuẩn hóa, đếm lỗi và thống 
 | Quan trắc không khớp | Ghép trái theo Origin = station, lấy giờ IEM mới nhất không sau lịch bay và cách tối đa 60 phút. Giữ 70 chuyến không khớp. | Bảo toàn lịch bay và tránh dùng thông tin tương lai. |
 | Chuyến hủy hoặc thiếu độ trễ | Tách mẫu tính tỷ lệ hủy và mẫu tính trễ. | Chuyến hủy không được tính là chuyến đúng giờ. |
 
-## Ket qua chinh
+## Kết quả chính
 
 Có **76.022 trong 353.692 chuyến** có số liệu khởi hành trễ từ 15 phút, tương đương **21,494%**. Số phút trễ trung bình là **17,518**. Trong 361.156 chuyến theo lịch có **7.464 chuyến hủy** (2,067%).
 
@@ -111,6 +205,6 @@ Bộ dữ liệu JFK 2023–2025 cho ra **29 bảng phân tích**, một mục l
 - Muốn so hãng, mở `05_hang_bay/tong_hop.csv`. Cột `n_cung_lich` cho biết bao nhiêu chuyến có hãng khác để đối chiếu trong cùng năm-tháng và giờ.
 - Muốn tra ngày nhiều trễ hoặc diễn biến quanh ngày bất lợi, mở `10_ngay/tung_ngay.csv` và lọc theo `hang_ty_le_tre` hoặc `ngay_moc`.
 
-## Moi truong
+## Môi trường
 
 Đã chạy thử trên Windows 11, Python 3.13.16. Các phụ thuộc trực tiếp và phụ thuộc kéo theo được chọn từ `pip freeze` của môi trường đã kiểm thử và ghim ở [requirements.txt](requirements.txt). Seed 20262 áp dụng cho mẫu ngẫu nhiên trong notebook. Pipeline chính tính trên toàn bộ dữ liệu.
